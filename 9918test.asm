@@ -1,5 +1,6 @@
 ; Tms9918 test program
 VDP_LINE	EQU	14
+FONT8X16	EQU	1
 
 @SYSREG	MACRO	VAL
 	IN	-1
@@ -21,7 +22,7 @@ _START:
 
 	CALL	T_InitialiseGfxII
 
-	MVI	B, T_REG_FG_BG_COLOR
+	MVI	B, T_REG_7_FG_BG_COLOR
 	MVI	C, (T_WHITE shl 4) or T_BLACK
 	CALL	T_WriteRegValue
 
@@ -139,14 +140,14 @@ onTms9918InterruptS:
 	PUSH	D
 	PUSH	B
 	CALL	T_ReadStatus
-	MVI	B, T_REG_FG_BG_COLOR
+	MVI	B, T_REG_7_FG_BG_COLOR
 	MVI	C, (T_WHITE SHL 4) OR T_CYAN
 	CALL	T_WriteRegValue
 	CALL	animateSprites
 	LHLD	frameNumber
 	INX	H
 	SHLD	frameNumber
-	MVI	B, T_REG_FG_BG_COLOR
+	MVI	B, T_REG_7_FG_BG_COLOR
 	MVI	C, (T_WHITE SHL 4) OR T_BLACK
 	CALL	T_WriteRegValue
 	POP	B
@@ -259,6 +260,7 @@ as05:		SUI	2
 
 str:	DB 'Hello, World!'
 strLen  EQU 13
+include 9918def.asm
 include 9918.asm
 
 T_InitialiseGfxII:
@@ -271,29 +273,29 @@ T_InitialiseGfxII:
 	CALL	T_WriteRegValue
 
 	; T_SetNameTableAddr
-	MVI	B, T_REG_NAME_TABLE
+	MVI	B, T_REG_2_NAME_TABLE
 	MVI	C, (T_DEF_VRAM_NAME_ADDRESS SHR 10) 
 	CALL	T_WriteRegValue
 
-	MVI	B, T_REG_COLOR_TABLE
+	MVI	B, T_REG_3_COLOR_TABLE
 	MVI	C, 7fh
 	CALL	T_WriteRegValue
 
-	MVI	B, T_REG_PATTERN_TABLE
+	MVI	B, T_REG_4_PATTERN_TABLE
 	MVI	C, 7
 	CALL	T_WriteRegValue
 
 	; T_SetSpriteAttrTableAddr
-	MVI	B, T_REG_SPRITE_ATTR_TABLE
+	MVI	B, T_REG_5_SPRITE_ATTR_TABLE
 	MVI	C, T_DEF_VRAM_SPR_ATTR_ADDRESS SHR 7
 	CALL	T_WriteRegValue
 
 	; T_SetSpritePattTableAddr
-	MVI	B, T_REG_SPRITE_PATT_TABLE
+	MVI	B, T_REG_6_SPRITE_PATT_TABLE
 	MVI	C, T_DEF_VRAM_SPR_PATT_ADDRESS SHR 11
 	CALL	T_WriteRegValue
 
-	MVI	B, T_REG_FG_BG_COLOR
+	MVI	B, T_REG_7_FG_BG_COLOR
 	MVI	C, (T_BLACK shl 4) or T_CYAN
 	CALL	T_WriteRegValue
 

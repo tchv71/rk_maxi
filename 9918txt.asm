@@ -25,7 +25,7 @@ L01:
 	CALL	T_Reset
 	CALL	T_InitialiseText80
 
-	MVI	B, T_REG_FG_BG_COLOR
+	MVI	B, T_REG_7_FG_BG_COLOR
 	MVI	C, T_DK_BLUE OR (T_WHITE SHL 4)
 	CALL	T_WriteRegValue
 

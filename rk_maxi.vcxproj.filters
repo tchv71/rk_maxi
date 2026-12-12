@@ -73,9 +73,6 @@
     <None Include="utility.asm">
       <Filter>Source Files\9918</Filter>
     </None>
-    <None Include="9918.asm">
-      <Filter>Source Files</Filter>
-    </None>
     <None Include="9918font.asm">
       <Filter>Source Files</Filter>
     </None>
@@ -153,6 +150,15 @@
       <Filter>Source Files</Filter>
     </None>
     <None Include="DUMP.ASM">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="fontMsx.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="9918def.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="9918.asm">
       <Filter>Source Files</Filter>
     </None>
   </ItemGroup>

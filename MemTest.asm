@@ -144,17 +144,17 @@ T_InitialiseText80:
 
 
 ; non-bitmap color and pattern table configuration
-	MVI	B, T_REG_COLOR_TABLE
+	MVI	B, T_REG_3_COLOR_TABLE
 	MVI	C, T_T80_VRAM_COLOR_ADDRESS / 40h
 	CALL	T_WriteRegValue
 
 	; set up pattern table address (register = address / 800H)
-	MVI	B, T_REG_PATTERN_TABLE
+	MVI	B, T_REG_4_PATTERN_TABLE
 	MVI	C, T_T80_VRAM_PATT_ADDRESS / 800h
 	CALL	T_WriteRegValue
 
 	; set up name table address (register = address / 400H)
-	MVI	B, T_REG_NAME_TABLE
+	MVI	B, T_REG_2_NAME_TABLE
 	MVI	C, (T_T80_VRAM_NAME_ADDRESS / 400h) AND 0fh;7Ch OR 3 
 	CALL	T_WriteRegValue
 
@@ -177,14 +177,14 @@ font16:
 	LXI	D, tmsFontEnd - tmsFont ; tmsFontBytes
 	CALL	T_WriteBytes
 
-	LXI	B, (T_REG_0 SHL 8) OR T_R0_EXT_VDP_DISABLE OR T_R0_MODE_TEXT80 OR T_R0_MODE_TEXT8_80
+	LXI	B, (T_REG_0 SHL 8) OR T_R0_EXT_VDP_DISABLE OR T_R0_MODE_TEXT80 OR T_R0_MODE_TEXT8_16_80
 	CALL	T_WriteRegValue
 
 reg0ok:
 	LXI	B, (T_REG_1 SHL 8) OR T_R1_MODE_TEXT OR T_R1_DISP_ACTIVE; OR T_R1_INT_ENABLE
 	CALL	T_WriteRegValue
 
-	LXI	B, (T_REG_FG_BG_COLOR SHL 8) OR T_DK_BLUE OR (T_WHITE SHL 4)
+	LXI	B, (T_REG_7_FG_BG_COLOR SHL 8) OR T_DK_BLUE OR (T_WHITE SHL 4)
 	JMP	T_WriteRegValue
 
 ; C - value

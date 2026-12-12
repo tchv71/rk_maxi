@@ -111,6 +111,7 @@ make all</NMakeReBuildCommandLine>
   </ItemDefinitionGroup>
   <ItemGroup>
     <None Include="9918.asm" />
+    <None Include="9918def.asm" />
     <None Include="9918font.asm" />
     <None Include="9918test.asm" />
     <None Include="9918txt.asm" />
@@ -124,6 +125,7 @@ make all</NMakeReBuildCommandLine>
     <None Include="F8X16.asm" />
     <None Include="F8X16EN.asm" />
     <None Include="fMsx.asm" />
+    <None Include="fontMsx.asm" />
     <None Include="ftp.bat" />
     <None Include="GetKey.asm" />
     <None Include="init.asm" />
