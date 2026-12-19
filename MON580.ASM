@@ -1,11 +1,11 @@
 ;.xlist
 
-; МОНИТОР РК "Северная Пальмира" v. 1.1
-; Основан на Мониторе РК86 для КР580 совместимый с Z80 В. Чистякова
+; MONITOR RK "Northern Palmira" v. 1.1
+; Based on Monitor RK86 for KR580 compatible with Z80 by V. Chistyakov
 
 	.Z80
 	aseg
-	ORG     100H
+	ORG	100H
 VDP		EQU	98H
 VDP_TEXT_SCROLL	EQU	1
 USE_DMA		EQU	1
@@ -14,33 +14,33 @@ MSX		EQU	1
 ;INT_ENABLE	EQU	1
 ;INC_TO_ATTR	EQU	1 ; set next addr to attribute, set T_R1_INTERLEAVE_COLOR flag
 RAM		EQU	1
-;KBD_EMU		EQU	1
-;PROFILE		EQU	1
+;KBD_EMU	EQU	1
+;PROFILE	EQU	1
 MOUSE		EQU	1
 ;MOUSE_POS	EQU	1
 
 IFDEF	RAM
-	BASE    EQU	0B500H		; служебные ячейки
+	BASE    EQU	0B500H		; service memory cells
 ORGB		EQU	08000H
 ELSE
-	BASE    EQU	0D700H		; служебные ячейки
+	BASE    EQU	0D700H		;  service memory cells
 ORGB		EQU	0E000H
 ENDIF
 
 	BASE_W	EQU	BASE-100h
 IFNDEF VDP
-	SA48	EQU	0B6D0H		; 76D0 начало экранной области в режиме 48K
-	SA32	EQU	076D0H		; 76D0 начало экранной области в режиме 32K
-	SA16	EQU	036D0H		; 36D0 начало экранной области в режиме 16K
+	SA48	EQU	0B6D0H		; 76D0 screen beginning in 48K mode
+	SA32	EQU	076D0H		; 76D0 screen beginning in 32K mode
+	SA16	EQU	036D0H		; 36D0 screen beginning in 16K mode
 ELSE
-	SA48	EQU	0		; 0 начало экранной области в режиме 48K
-	SA32	EQU	0		; 0 начало экранной области в режиме 32K
-	SA16	EQU	0		; 0 начало экранной области в режиме 16K
+	SA48	EQU	0		; 0 screen beginning in 48K mode
+	SA32	EQU	0		; 0 screen beginning in 32K mode
+	SA16	EQU	0		; 0 screen beginning in 16K mode
 ENDIF
 	KBDPPA	EQU     0C200H
 	DOPPPA	EQU	0C400H
 
-	SDBUF	EQU	0D400H		; буфер обмена с SD-адаптером
+	SDBUF	EQU	0D400H		; SD-adapter buffer
 
 	SIGVAL	EQU	55AAH
 
@@ -61,54 +61,54 @@ VI_53	EQU	0CC00H
 
 SG	EQU	0D800H		; Symbol Generator
 
-K_ORIG	EQU	0		; если не 0, то оригинальный курсор
+K_ORIG	EQU	0		; if not 0 - original cursor
 
-EK_ADR	EQU	BASE		; текущий адрес на экране
+SCR_ADR	EQU	BASE		; current screen address
 POSX	EQU	BASE+02H
 POSY	EQU	BASE+03H
 ESC_F	EQU	BASE+04H
-KBDFLG	EQU	BASE+05H 	; если =0, то есть символ в SYMBUF
-RUSLAT  EQU	BASE+06H	; допустимо только 0 или FF
-LAST_K	EQU	BASE+09H	; эти 2 байта должны следовать подряд
-COUNT	EQU	BASE+0AH	; счётчик опросов (вначале 15)
-APVFLG	EQU	BASE+0BH	; флаг автоповтора
-FRELOC	EQU	BASE+0CH	; эта ячейка не используется
+KBDFLG	EQU	BASE+05H 	; if =0 - we have symbol in SYMBUF
+RUSLAT  EQU	BASE+06H	; Only 0 or FF is allowed
+LAST_K	EQU	BASE+09H	; These 2 bytes should follow one after the other
+COUNT	EQU	BASE+0AH	; poll counter (15 at beginning)
+APVFLG	EQU	BASE+0BH	; auto repeat flag
+FRELOC	EQU	BASE+0CH	; this cell is not used
 
-TMPSTK  EQU	BASE+0DH	; временно храним стек при МГ п/п-ммах
+TMPSTK  EQU	BASE+0DH	; temporary storing stack for tape subroutines
 CURSYM	EQU	BASE+10H
 SYMADR	EQU	BASE+11H
-POINT	EQU	BASE+14H	; адрес откуда произошёл RST_30H
+POINT	EQU	BASE+14H	; the address from which RST_30H originated
 R_HL	EQU	BASE+16H
 R_BC	EQU	BASE+18H
 R_SP	EQU	BASE+1CH
-R_AF	EQU	BASE+1EH	; ниже откладываются AF,HL,DE,BC
+R_AF	EQU	BASE+1EH	; below are stored AF, HL, DE, BC
 STOP_A  EQU	BASE+23H
 TMP_COD EQU	BASE+25H
-P_JMP	EQU	BASE+26H        ; для байта C3H (JMP)
+P_JMP	EQU	BASE+26H	; for C3H byte (JMP)
 PAR_HL	EQU	BASE+27H
 PAR_DE	EQU	BASE+29H
 PAR_BC	EQU	BASE+2BH
-FLG_P2	EQU	BASE+2DH	; флаг, что есть параметры 2 или 2,3
+FLG_P2	EQU	BASE+2DH	; flag indicating that the parameters are 2 or 2,3
 INV_MG	EQU	BASE+2EH
 KNS_RD	EQU	BASE+2FH
 KNS_WR	EQU	BASE+30H
 RAMTOP	EQU	BASE+31H
 
-SDB_JP	EQU	BASE+33H	; jmp в SD BIOS
-SD_ENTR	EQU	BASE+34H	; точка входа в SD BIOS
-SH_ENTR	EQU	BASE+36H	; точка запуска Shell
-SD_ERR	EQU	BASE+38H	; код ошибки SD-контроллера либо 0
+SDB_JP	EQU	BASE+33H	; jmp to SD BIOS
+SD_ENTR	EQU	BASE+34H	; entry point to SD BIOS
+SH_ENTR	EQU	BASE+36H	; Shell launch point
+SD_ERR	EQU	BASE+38H	; SD controller error code or 0
 
 WRB_JP	EQU	BASE+39H
 WRB_ADR	EQU	BASE+3AH
 RDB_JP	EQU	BASE+3CH
 RDB_ADR	EQU	BASE+3DH
 
-SDBUFA	EQU	BASE+3FH	; текущий адрес (чтения/записи) в буфере магнитофона
-SDBEND	EQU	BASE+41H	; для чтения: последний адрес данных буфере магнитофона
-SDBLFT	EQU	BASE+43H	; 0, если в буфере чтения нет даных (файл весь прочитан)
-EMU_MD	EQU	BASE+44H	; текущий режим эмулятора (0 - неакт., 1 - запись, 2 - чтение)
-EMUCNL	EQU	BASE+45H	; признак ошибки или отмены операции эмуляции манитофона
+SDBUFA	EQU	BASE+3FH	; current address (read/write) in the tape recorder buffer
+SDBEND	EQU	BASE+41H	; for reading: last data address in the tape recorder buffer
+SDBLFT	EQU	BASE+43H	; 0 if there is no data in the read buffer (entire file read)
+EMU_MD	EQU	BASE+44H	; current emulator mode (0 - inactive, 1 - write, 2 - read)
+EMUCNL	EQU	BASE+45H	; error or cancellation flag for tape recorder emulation
 
 MOUSE_X	EQU	BASE+48h
 MOUSE_Y	EQU	BASE+49h
@@ -117,18 +117,17 @@ LAST_MOUSE_VAL	EQU	BASE+4Ch
 CURSOFF_F	EQU	BASE+4Dh
 
 ; protected data
-MODE	EQU	BASE+50H	; текущий режим (0-48K, 1-32K, 2-16K)
-TM9VAL	EQU	BASE+51H	; текущее значение байта расширения конфигурации
-SCRBEG	EQU	BASE+52H	; текущее начало экранной области (76D0/B6D0)
-TEMU	EQU	BASE+54H	; текущий ражим эмуляции магнитофона
+MODE	EQU	BASE+50H	; current mode (0-48K, 1-32K, 2-16K)
+TM9VAL	EQU	BASE+51H	; current value of the configuration extension byte
+SCRBEG	EQU	BASE+52H	; current screen buffer start (76D0/B6D0)
+TEMU	EQU	BASE+54H	; current tape recorder emulation mode
 SIG	EQU	BASE+55H
 ; end of protected data, checksum:
 CHSUM	EQU	BASE+57H
 
-FLDR	EQU	BASE+6BH	; имя папки 'TAPE/'
-COMBUF	EQU	BASE+70H        ; буфер ввода директивы
-
-STACK	EQU	BASE+100H	; стек монитора
+FLDR	EQU	BASE+6BH	; folder name 'TAPE/'
+COMBUF	EQU	BASE+70H        ; directive input buffer
+STACK	EQU	BASE+100H	; monitor stack
 
 
 PORT_A		EQU	KBDPPA
@@ -221,7 +220,7 @@ T_ShortWriteBytes:
 	RET
 
 ReadHLEk:
-	LD	HL,(EK_ADR)
+	LD	HL,(SCR_ADR)
 ReadHL:
 	CALL	T_SetAddrReadHL
 	IN	A,(VDP)
@@ -614,7 +613,7 @@ CHK_KBD_CS:
 	LD	A,(PORT_C)
 	AND	0E0H
 	CP	0E0H
-	JP	NZ,MDINIT ; перезагрузка с СС/УС
+	JP	NZ,MDINIT ; restart with SS/US
 
 CHK_CS:
 	LD	HL,(SIG)
@@ -644,7 +643,7 @@ MDINIT:	LD	A,80H
 	LD	HL,SA48
 	LD	(SCRBEG),HL
 	CALL	HOME
-	LD	(EK_ADR), HL
+	LD	(SCR_ADR), HL
 
 CALC_CS:	
 	LD	HL,MODE
@@ -832,7 +831,7 @@ SM1:	EX	DE,HL
 
 	CALL	PUSK_VG
 
-	LD	HL,EK_ADR+1
+	LD	HL,SCR_ADR+1
 	LD	A,0FH
 	AND	(HL)
 	LD	(HL),A
@@ -932,7 +931,7 @@ EMU_WR:
 	JP	NZ,EW3
 
 	LD	A,(EMU_MD)
-	CP	1 ; запись
+	CP	1 ; recording
 	JP	Z, EW1
 
 	CP	2
@@ -1020,7 +1019,7 @@ EMU_RD:
 	JP	NZ,ER3
 
 	LD	A,(EMU_MD)
-	CP	2 ; чтение
+	CP	2 ; reading
 	JP	Z, ER6
 
 	CP	1
@@ -1356,7 +1355,7 @@ GL21:	LD	(HL),A
 	CALL	SCOUTA
 ;	CP	13
 ;	JP	Z,GL24
-	LD	B,E			; B=76H --> бит D7=0
+	LD	B,E			; B=76H --> bit D7=0
 	INC	HL
 	JP	GL23
 GL25:	LD	A,E
@@ -1782,7 +1781,7 @@ CursOn:
 	JP	LDBYTE		; +6
 	JP	COUT_C		; +9
 	JP	WRBYTE		; +C
-	JP	COUT_C		; +F   это д.быть PRINT
+	JP	COUT_C		; +F   this must be PRINT
 	JP	KBD_STATUS	; +12
 	JP	HEX_A 		; +15
 	JP	MSGH  		; +18
@@ -1947,9 +1946,9 @@ GETLIN:	LD	HL,COMBUF
 	LD	E,L
 AF8F1:
 	XOR	A
-	LD	B,A		; чтобы на выходе получить флаг пустой строки
+	LD	B,A		; in order to end up with an empty string flag
 ;	CALL	SET_RL
-AF8F3:	CALL	CONIN		; используется в DIR_M
+AF8F3:	CALL	CONIN		; used in DIR_M
 	CP	8
 	JP	Z,BAKSTP
 	CP	13
@@ -1965,7 +1964,7 @@ GL1:	LD	(HL),A
 	JP	Z,AF91A
 	CP	'.'
 	JP	Z,WARMST
-	LD	B,E			; B=76H --> бит D7=0
+	LD	B,E			; B=76H --> bit D7=0
 	LD	A,low COMBUF+15
 	CP	L
 	JP	Z,ERROR
@@ -2042,7 +2041,7 @@ AFE7D:
 	LD	(PORT_A),A
 	LD	A,(RUSLAT)
 	AND	00000001B
-	OR	00000110B	; зажигаем/гасим светодиод
+	OR	00000110B	; turn the LED on/off
 	LD	(PORT_CTRL),A
 	LD	A,(PORT_B)
 	INC	A
@@ -2068,7 +2067,7 @@ CMPDH:	LD	A,H
 ; ??????????????????????????????????????????????
 
 BAKSTP:	LD	A,E			; 15 bytesCALL	
-	CP	L			; начало буфера ввода ?
+	CP	L			; Input buffer start?
 	JP	Z,AF8F1
 	CALL	RST_18
 TZABOJ:	defb	8,32,8+128
@@ -2135,26 +2134,27 @@ AFA17:	CALL	SCOUTA
 
 ; ??????????????????????????????????????????????
 
-; ВХОД: E=POSX, D=POSY
-;       HL= экранный адрес
+; On enter:
+;	E=POSX, D=POSY
+;	HL= screen address
 
 COD_18:				; 29 bytes
 	LD	A,E		; POSX
-	INC	HL		; следующий экранный адрес
+	INC	HL		; next screen address
 	INC	E		; POSX ++
-	CP	SCR_XOFS+(SCR_VIS_WIDTH-1) 		; последняя колонка ?
-	RET	NZ		; если была не последняя колонка
-	LD	E,SCR_XOFS	; нач.позиция по X на новой строке
+	CP	SCR_XOFS+(SCR_VIS_WIDTH-1) 		; last column ?
+	RET	NZ		; if not last column
+	LD	E,SCR_XOFS	; first X position on new line
 	LD	BC,-SCR_VIS_WIDTH
-	ADD	HL,BC		; Вычесть SCR_VIS_WIDTH = экр.поз в начало строки
+	ADD	HL,BC		; Subtract SCR_VIS_WIDTH = screen.pos to the start of the line
 COD_1A:	LD	A,D
-	CP	SCR_YOFS+(SCR_HEIGHT-1)		; последняя строка ?
+	CP	SCR_YOFS+(SCR_HEIGHT-1)		; last line ?
 	LD	BC,SCR_WIDTH
-	JP	NZ,AFDD3	; если не последняя строка
-	LD	D,SCR_YOFS-1	; если последняя строка, то на первую строку
+	JP	NZ,AFDD3	; if not last line
+	LD	D,SCR_YOFS-1	; if last line  - go to first line
 	LD	BC,-(SCR_HEIGHT-1)*SCR_WIDTH
 AFDD3:	INC	D
-	ADD	HL,BC		; вычесть (SCR_HEIGHT-1)*SCR_WIDTH
+	ADD	HL,BC		; substract (SCR_HEIGHT-1)*SCR_WIDTH
 	RET
 
 ; ??????????????????????????????????????????????
@@ -2231,7 +2231,7 @@ AF9C8:	CALL	LDXHX@
 
 KEY_FE:	LD	A,(PORT_C)			; 17 bytes
 	RLA
-	JP	NC,KEY_FE		; ждём отпускания РУС/ЛАТ
+	JP	NC,KEY_FE		; wait for RUS/LAT release
 	LD	A,(RUSLAT)
 	CPL
 	CALL	SET_RL
@@ -2283,9 +2283,9 @@ RD_BLK:	LD	A,0FFH
 	EX	DE,HL
 	PUSH	HL
 	CALL	LD_BLK
-	LD	A,0FFH		; с поиском СБ
+	LD	A,0FFH		; with syncrobyte searching
 	CALL	@LD_BC
-	POP	HL		; БЫСТРЕЕ DB 06 -> LD B,NN
+	POP	HL		; faster DB 06 -> LD B,NN
 
 	NOP
 	NOP
@@ -2311,24 +2311,24 @@ ENDIF
 
 
 P_VG0:
-	LD	(HL),0		; reset commando
-	DEC	HL		; адрес VG_75
-	LD	(HL),04DH	; 0.1001101  77+1 знакомест
-	LD	(HL),05DH	; 00.011101  29+2 строк
-	LD	(HL),0FFH	; 1111.1110  
-				; 9+1 линий в знакоместе, 9 +1 линия подчерк.
+	LD	(HL),0		; reset command
+	DEC	HL		; address VG_75
+	LD	(HL),04DH	; 0.1001101 77+1 characters
+	LD	(HL),05DH	; 00.011101 29+2 lines
+	LD	(HL),0FFH	; 1111.1110
+				; 9+1 lines in a character space, 9+1 underline line
  
-	LD	(HL),0d2H;0D8H	; 1.0.01.1000 без смещ.
-				; курсор - мигающая линия подчеркивания
-				; атрибуты отображать пробелом
-	 			; 18 тактов - длина обр хода в стр.
+	LD	(HL),0d2H;0D8H	; 1.0.01.1000 without shift
+				; cursor - flashing underscore
+				; display attributes with a space
+	 			; 18 cycles - length of scan line in string
 
-	INC     HL		; адрес VG_75+1
+	INC     HL		; address VG_75+1
 	LD	(HL),27H	; start display command
 	LD	A,(HL)		; read KBD_STATUS
 AFAE1:	LD	A,(HL)		; read KBD_STATUS
 	AND	20H		; mask 'Interrupt request flag'
-	JP	Z,AFAE1		; ждем конца строки
+	JP	Z,AFAE1		; wait for end of a screen
 	LD	HL,VT_57+8
 	LD	(HL),80H
 	LD	L,4		; VT_57+04
@@ -2347,42 +2347,42 @@ AFAE1:	LD	A,(HL)		; read KBD_STATUS
 ; ??????????????????????????????????????????????
 
 WR_BLK:
-	PUSH	BC		; КС
+	PUSH	BC		; control summ
 
-	LD	BC,0		; выводим 256 байтов 00 (пилотон)
+	LD	BC,0		; output 256 bytes of 00 (pilotone)
 AFB4D:	CALL	WRBYTE
-	EX	(SP),HL 	; это задержка 38 тактов
+	EX	(SP),HL 	; that's a 38-tick delay
 	EX	(SP),HL
 	DEC	B
 	JP	NZ,AFB4D
 
-	LD	C,0E6H  	; выводим синхробайт E6
+	LD	C,0E6H  	; output sync byte E6
 	CALL	WRBYTE
 
-	CALL	WR_HL		; выводим НА
+	CALL	WR_HL		; output start address
 	EX	DE,HL
-	CALL	WR_HL		; выводим КА
+	CALL	WR_HL		; output end address
 
 	EX	DE,HL
-	CALL	AFB86		; выводим блок
+	CALL	AFB86		; output block
 
 	LD	HL,0
-	CALL	WR_HL		; выводим 2 байта 00
+	CALL	WR_HL		; output 2 bytes 00
 
-	LD	C,0E6H  	; снова выводим с/байт E6
+	LD	C,0E6H  	; output sync byte E6 again
 	CALL	WRBYTE
 
 	POP	HL
-	CALL	WR_HL		; выводим КС
+	CALL	WR_HL		; output control summ
 
 	JP	PUSK_VG
 
 ; ??????????????????????????????????????????????
 
-; Вводит в HL HEX-число из строки по (DE) до нажатия ВК
+; Enters a HEX number from the string into HL at (DE) until BK is pressed
 
 GET_HL:	LD	HL,0		; 48 bytes
-AF95D:	LD	A,(DE)		; Выход: CY=1 если разделитель <ВК>
+AF95D:	LD	A,(DE)		; Exit: CY=1 if <VK> delimiter
 	INC	DE
 	CP	13
 	SCF
@@ -2500,7 +2500,7 @@ AFBB7:	POP	AF
 	LD	H,0
 AFBBF:	DEC	H
 	JP	Z,AFC34
-	POP	AF		; Регенерация ОЗУ
+	POP	AF		; RAM regeneration
 	LD	A,(PORT_C)
 	RRCA
 	RRCA
@@ -2516,7 +2516,7 @@ AFBBF:	DEC	H
 	JP	NZ,AFBDC
 	SUB	012H
 AFBDC:	LD	B,A
-AFBDD:	POP	AF		; Регенерация ОЗУ
+AFBDD:	POP	AF		; RAM regeneration
 	DEC	B
 	JP	NZ,AFBDD
 	INC	D
@@ -2531,15 +2531,15 @@ AFBDD:	POP	AF		; Регенерация ОЗУ
 	OR	A
 	JP	P,AFC0B
 	LD	A,C
-	CP	0E6H		; ПРЯМОЙ СИНХРО-БАЙТ ?
+	CP	0E6H		; Direct synchro-byte?
 	JP	NZ,AFBFF
 	XOR	A
-	LD	(INV_MG),A	; ПРИЗНАК ИНВЕРСИИ МАГНИТОФОНА
+	LD	(INV_MG),A	; Tape inverse flag
 	JP	AFC09
 
 ; ??????????????????????????????????????????????
 
-AFBFF:	CP	19H		; ОБРАТНЫЙ С/БАЙТ
+AFBFF:	CP	19H		; inverted synchro byte
 	JP	NZ,AFBB7	; 58 bytes
 	LD	A,0FFH
 	LD	(INV_MG),A 	; Tape inverse flag
@@ -2573,7 +2573,7 @@ BYTE2:	LD	A,C			; 14 bytes
 	CP	'Y'
 	JP	NZ,ESCRES
 	CALL	HOME
-	LD	A,2			; ПРИНЯТО 2 БАЙТА ESC,'Y'
+	LD	A,2			; 2 bytes ESC,'Y'
 	JP	SETESC
 
 ; ??????????????????????????????????????????????
@@ -2613,8 +2613,8 @@ WRB_T:
 	LD	A,80H
 	LD	(VT_57+8),A
 	LD	HL,0
-	ADD	HL,SP		; временно храним стек
-	LD	SP,0		; для регенерации
+	ADD	HL,SP		; temporarily storing the stack
+	LD	SP,0		; for regeneration
 	LD	D,8
 AFC58:	POP	AF
 	LD	A,C
@@ -2628,7 +2628,7 @@ AFC58:	POP	AF
 AFC66:	POP	AF
 	DEC	B
 	JP	NZ,AFC66
-	LD	A,0		; XOR A = LD A,B (в данном случае незачем)
+	LD	A,0		; XOR A = LD A,0 (not necessary in this case)
 	XOR	C
 	LD	(PORT_C),A
 	DEC	D
@@ -2637,7 +2637,7 @@ AFC66:	POP	AF
 	SUB     14
 AFC7A:	LD	B,A
 
-AFC7B:	POP	AF            ; подъем стека на [рег.B] ячеек
+AFC7B:	POP	AF		; stack rise by [reg.B] cells
 	DEC	B
 	JP	NZ,AFC7B
 	INC	D
@@ -2653,7 +2653,7 @@ AFC7B:	POP	AF            ; подъем стека на [рег.B] ячеек
 ;	LD	(HL),49H
 ;	LD	A,27H		; start display commando
 ;	LD	(VG_75+1),A	; 001.sss.bb    001.001.11
-	LD	A,0E0H		; сброс счетчиков строк и знакомест ???
+	LD	A,0E0H		; resetting the line and character counters ???
 	LD	(VG_75+1),A
 ;	LD	L,8
 ;	LD	(HL),0A4H	; VT_57+8
@@ -2692,19 +2692,19 @@ COUT_C:	PUSH	HL
 	PUSH	HL
 	LD	HL,(POSX)
 	EX	DE,HL
-	LD	HL,(EK_ADR)
+	LD	HL,(SCR_ADR)
 	LD	A,(ESC_F)
 	OR	A
 	JP	Z,NO_ESC
 	DEC	A
-	JP	Z,BYTE2		; если второй байт ('Y')
+	JP	Z,BYTE2		; if second byte  ('Y')
 	DEC	A
-	JP	Z,BYTE3		; если третий байт
-	LD	A,C		; четвёртый байт
+	JP	Z,BYTE3		; if third byte
+	LD	A,C		; the fourth byte
 	SUB	20H
 	LD	C,A
 AFCDD:	DEC	C
-	JP	M,ESCRES	; СБРОС ESC_F И ВЫХОД
+	JP	M,ESCRES	; ESC_F reset and exit
 	PUSH	BC
 	CALL	COD_18
 	POP	BC
@@ -2741,22 +2741,22 @@ ENDIF
 	JP	Z,COD_1B
 
 IFNDEF VDP
-	LD	(HL),C		; Видимый на экране символ
-	CALL	COD_18		; сместить на следующее знакоместо
+	LD	(HL),C		; Visible symbol
+	CALL	COD_18		; move to next position
 ELSE
 	NOP
 	CALL	WriteHLMoveRight
 ENDIF
 	LD	A,D
-	CP	SCR_YOFS		; мы на первой строке ?
-	RET	NZ		; если не на первой строке
+	CP	SCR_YOFS	; are we on first row ?
+	RET	NZ		; if not on first row
 	LD	A,E
-	CP	SCR_XOFS		; мы в первой колонке ?
-	RET	NZ		; если не на первой колонке
+	CP	SCR_XOFS	; are we on first column ?
+	RET	NZ		; if not on first column
 	CALL	COD_19
 COD_0A:	LD	A,D
-	CP	SCR_YOFS+(SCR_HEIGHT-1)		; мы на последней строке ?
-	JP	NZ,COD_1A	; если не на последней строке
+	CP	SCR_YOFS+(SCR_HEIGHT-1)		; are we on last row ?
+	JP	NZ,COD_1A	; if not on last row
 
 	JP	SCROLL
 
@@ -2803,10 +2803,10 @@ ReptVal	EQU	2
 TheSameKey:
 	JP	TSK2
 	INC	A
-	JP	Z,KEY_FE		; если код FE (RUSLAT)
+	JP	Z,KEY_FE		; if FE code (RUSLAT)
 
-	PUSH	BC			; КЛИК
-	LD	BC,0205H		; B - длительность, C - высота
+	PUSH	BC			; click
+	LD	BC,0205H		; B - duration, C - pitch
 	CALL	SND_BC
 	POP	BC
 
@@ -2815,22 +2815,21 @@ TheSameKey:
 	DEC	A
 	LD	(APVFLG),A
 	JP	Z,AFE4C
-	LD	H,18H			; скорость повтора
+	LD	H,18H			; repeat speed
 AFE4C:	LD	A,0FFH
 	JP	SetKbdFlg
 
 rept	EQU	BASE+46H
 ; ??????????????????????????????????????????????
 
-; После 15 вызовов KBD_STATUS при нажатой клавише выставляется флаг KBDFLG
-
+; After 15 KBD_STATUS calls with a key pressed, the KBDFLG flag is set
 KBD_STATUS:
 	LD	A,(PORT_C)		; 38 bytes
 	RLA
-	JP	NC,RlPressed	; если нажат RUS/LAT
+	JP	NC,RlPressed	; if RUS/LAT is pressed
 	LD	A,(KBDFLG)
 	OR	A
-	RET	NZ		; если в SYMBUF уже есть символ
+	RET	NZ		; if we have symbol in SYMBUF
 RlPressed:
 	PUSH	HL
 	LD	HL,(LAST_K)
@@ -2843,7 +2842,7 @@ AFE1A:	LD	A,1
 	LD	A,ReptVal
 	LD	(Rept), A
 
-	LD	H,0CH		; число опросов, чтобы зафиксировать код
+	LD	H,0CH		; number of surveys needed to record the code
 WaitKey:
 	XOR	A
 SetKbdFlg:
@@ -2898,25 +2897,25 @@ AFF06:	LD	L,A
 
 ; ??????????????????????????????????????????????
 
-COD_08:					; ВХОД: E=POSX, D=POSY
-					;       HL= экранный адрес
+COD_08:					; On enter: E=POSX, D=POSY
+					;           HL= screen address
 
 	LD	A,E			; 29 bytes
 	DEC	HL
 	DEC	E
-	CP	SCR_XOFS		; были в первой колонке ?
-	RET	NZ			; если были не в первой колонке
-	LD	E,SCR_XOFS+(SCR_VIS_WIDTH-1)		; POSX последней колонки
+	CP	SCR_XOFS		; were at first column ?
+	RET	NZ			; return if not
+	LD	E,SCR_XOFS+(SCR_VIS_WIDTH-1)		; POSX last column
 	LD	BC,SCR_VIS_WIDTH
-	ADD	HL,BC			; экр.адрес в последнюю колонку
+	ADD	HL,BC			; screen address to last column
 COD_19:	LD	A,D
-	CP	SCR_YOFS		; это первая строка ?
+	CP	SCR_YOFS		; is this a first line ?
 	LD	BC,-SCR_WIDTH
 	JP	NZ,AFDF0
 	LD	D,SCR_YOFS+SCR_HEIGHT
 	LD	BC,(SCR_HEIGHT-1)*SCR_WIDTH
 AFDF0:	DEC	D
-	ADD	HL,BC			; Вычесть SCR_WIDTH или прибавить (SCR_HEIGHT-1)*28
+	ADD	HL,BC			; substract SCR_WIDTH or add (SCR_HEIGHT-1)*28
 	RET
 
 ; ??????????????????????????????????????????????
@@ -2930,7 +2929,7 @@ IFDEF	VDP
 	ENDM
 ENDIF
 TB01:
-	LD	(EK_ADR),HL	; 24 bytes
+	LD	(SCR_ADR),HL	; 24 bytes
 	EX	DE,HL
 	LD	(POSX),HL
 IFNDEF VDP
@@ -2965,8 +2964,8 @@ SPACE:	LD	A,20H
 
 ; ??????????????????????????????????????????????
 
-; загр.BC без поиска СБ                        
-; без поиска СБ, если A=8, с поиском, если A=FF
+; load BC without syncrobyte searching                        
+; without syncrobyte searching, if A=8, with syncrobyte searching if A=FF
 
 LDBCBS:	LD	A,8		; 11 bytes	
 @LD_BC:	CALL	LDBYTE		
@@ -3197,7 +3196,7 @@ DIR_T:	LD	A,(HL)			; 9 bytes
 
 RD_SCR: PUSH	HL			; 7 bytes
 IFNDEF VDP
-	LD	HL,(EK_ADR)
+	LD	HL,(SCR_ADR)
 	LD	A,(HL)
 ELSE
 	CALL	ReadHLEk
@@ -3538,10 +3537,10 @@ TSK2:
 	LD	(Rept), A
 	POP	AF
 
-	DEC	H			; в рег.A=код клав, в рег.H- COUNT
+	DEC	H			; A = key code, H = COUNT
 	JP	NZ,WaitKey		; 39 bytes
 	INC	A
-	JP	Z,SetKbdFlg		; если код FF, то сброс флагов
+	JP	Z,SetKbdFlg		; if FF - reset flags
 	JP	TheSameKey+3
 
 
