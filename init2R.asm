@@ -9,7 +9,7 @@
 PROG_PAGE	EQU	0FE00h
 ;ALT_ROM		EQU	1
 	jmp	ON_DC
-	JMP	LOOP_2	; DE - map, A - start port
+	JMP	0 ; LOOP_2	; DE - map, A - start port
 IFDEF VDP
 	DB	'9918'
 ELSE
@@ -26,32 +26,32 @@ IFDEF	VDP
 	JNZ	$-5
 ENDIF
 
-	@SYSREG	20H	; Включить режим начального программирования
+	@SYSREG	20H		; Turn on initial programming mode
 
-	MVI	A,4	; Включить ПЗУ E000H-E0FFH
+	MVI	A,4		; Turn on ROM E000H-E0FFH
 	OUT	0E0h
 
-	MVI	A,13+10h; Номер линии выбора теневого озу
-	OUT	0FEH	; Страницу FE00H—FEFFH перевести в режим озу
+	MVI	A,13+10h
+	OUT	0FEH		; FE00H—FEFFH page program as RAM
 
-	@SYSREG	80H	; Записать в системный регистр-начальные
+	@SYSREG	80H		; Work mode
 
-	MVI C,ENDPRO-BEGPRO	; Скопировать в предпоследнюю
-	LXI H,PROG_PAGE		; страницу, работающую как озу,
-	LXI D,BEGPRO		; программу для полного программирования
-	LDAX D			; всех внутренних устройств пэвм
-	MOV M,A
+	MVI C,ENDPRO-BEGPRO
+	LXI H,PROG_PAGE
+	LXI D,BEGPRO
+	LDAX D
+	MOV M, A
 	INX H
 	INX D
 	DCR C
 	JNZ $-5 ;
 
-	LXI SP,PROG_PAGE+0100H	; Установить указатель стека в открытой
+	LXI SP,PROG_PAGE+0100H	; Set stack pointer on opened page
 
 IFDEF VDP
 	@SYSREG	0C0h
 
-	;LXI	H,PROG_PAGE+1	; странице, записать в hl адрес операнда
+	;LXI	H,PROG_PAGE+1
 	;XRA	A
 	;MOV	M,A
 	;MOV	B,A
@@ -62,11 +62,9 @@ IFDEF VDP
 	OUT	VDP+1
 ENDIF
 
-	@SYSREG	0A0H
+	@SYSREG	0A0H		; Programming ports in memory
 
 	LXI H,PROG_PAGE+1
-				; команды out для обеспечения инкремента
-				; начинаем с out 00
 	LXI	D,MAP
 	CALL	LOOP
 
@@ -76,8 +74,8 @@ ENDIF
 
 	@SYSREG	80H
 
-	; Загрузка конфигурации Апогея или CP/M
-	; Ctrl - Апогей
+	; Apogey or CP/M configuration loading
+	; Ctrl - Apogey
 	; Shift - CP/M
 	LXI	SP,0D800H
 	MVI	A,90h
@@ -103,10 +101,10 @@ LOAD:
 	PUSH	D
 	CALL	0F003H
 	POP	D
-	JNZ	INTR_INIT ; Инициализировать прерывание
+	JNZ	INTR_INIT ; Initialize interrupt
 	CALL	EXEC_A
-	; Управление будет тут если вызов не удался
-	JMP	INTR_INIT ; 
+	; PC will be here if call fails
+	JMP	INTR_INIT 
 
 IFDEF	ALT_ROM
 ROM2:	@SYSREG	0A0H
@@ -156,28 +154,7 @@ LOOP:
 	INX	D
 	CALL	PROG_PAGE
 	JMP	LOOP
-
-LOOP_2:
-	MOV	C,A
-	MVI	B,0
-LOOP_20:
-	LDAX	D
-	ORA	A
-	RZ
-	MOV	L,A
-	INX	D
-	LDAX	D
-	INX	D
-LOOP_21:
-	.z80
-	OUT	(C), A
-	.8080
-	INX	B
-	DCR	L
-	JNZ	LOOP_21
-	JMP	LOOP_20
-
-; Коды дешифратора:
+; DC codes:
 ; 0	- 0C200h - ВВ55 - 1
 ; 1	- 0C400h - ВВ55 - 2
 ; 2	- 0C000h - ВГ75
