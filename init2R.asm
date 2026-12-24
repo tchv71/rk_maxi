@@ -1,9 +1,22 @@
 	.phase	ORGB
 	.8080
+@SYSREG	MACRO	VAL
+	IN	-1
+	MVI	A,VAL
+	OUT	-1
+	ENDM
+
 PROG_PAGE	EQU	0FE00h
-	jmp ON_DC
-	JMP	LOOP
+;ALT_ROM		EQU	1
+	jmp	ON_DC
+	JMP	LOOP_2	; DE - map, A - start port
+IFDEF VDP
+	DB	'9918'
+ELSE
+	DB	'VG75'
+ENDIF
 ON_DC:
+IFDEF	VDP
 	LXI	B,8000h
 	DCX	B
 	XTHL
@@ -11,21 +24,17 @@ ON_DC:
 	MOV	A,B
 	ORA	C
 	JNZ	$-5
+ENDIF
 
-	IN	-1	; Обязательное чтение перед записью системного регистра
-
-	MVI	A,20H	; Включить режим начального программирования
-	OUT	-1		; внутренних устройств
+	@SYSREG	20H	; Включить режим начального программирования
 
 	MVI	A,4	; Включить ПЗУ E000H-E0FFH
 	OUT	0E0h
 
-	MVI A,13+10h	; Номер линии выбора теневого озу
-	OUT 0FEH	; Страницу FE00H—FEFFH перевести в режим озу
+	MVI	A,13+10h; Номер линии выбора теневого озу
+	OUT	0FEH	; Страницу FE00H—FEFFH перевести в режим озу
 
-	IN	-1	; Обязательное чтение перед записью системного регистра
-	MVI	A,80H	; Записать в системный регистр-начальные
-	OUT	-1	; значения
+	@SYSREG	80H	; Записать в системный регистр-начальные
 
 	MVI C,ENDPRO-BEGPRO	; Скопировать в предпоследнюю
 	LXI H,PROG_PAGE		; страницу, работающую как озу,
@@ -37,11 +46,11 @@ ON_DC:
 	DCR C
 	JNZ $-5 ;
 
-	IN	-1
-	MVI	A,0C0h
-	OUT	-1
-
 	LXI SP,PROG_PAGE+0100H	; Установить указатель стека в открытой
+
+IFDEF VDP
+	@SYSREG	0C0h
+
 	;LXI	H,PROG_PAGE+1	; странице, записать в hl адрес операнда
 	;XRA	A
 	;MOV	M,A
@@ -51,11 +60,9 @@ ON_DC:
 	MVI	A,14
 	OUT	VDP
 	OUT	VDP+1
+ENDIF
 
-	IN	-1	; Обязательное чтение перед записью системного регистра
-	MVI	A,0A0H	; Включить режим репрограммирования
-	OUT	-1	; внутренних устройств, повторяя младшие
-			; четыре разряда для последней страницы
+	@SYSREG	0A0H
 
 	LXI H,PROG_PAGE+1
 				; команды out для обеспечения инкремента
@@ -67,9 +74,7 @@ ON_DC:
 	OUT	-2
 	OUT	-1
 
-	IN	-1	; Обязательное чтение перед записью системного регистра
-	MVI	A,80H	; Записать в системный регистр-начальные
-	OUT	-1	; значения
+	@SYSREG	80H
 
 	; Загрузка конфигурации Апогея или CP/M
 	; Ctrl - Апогей
@@ -81,7 +86,9 @@ ON_DC:
 	STA	0C203H
 	LDA	0C202H
 	ANI	060H
+IFDEF	ALT_ROM
 	JZ	ROM2
+ENDIF
 	MOV	C,A
 	ANI	040H
 	LXI	D,APOGEE
@@ -101,14 +108,14 @@ LOAD:
 	; Управление будет тут если вызов не удался
 	JMP	INTR_INIT ; 
 
-ROM2:	IN	-1
-	MVI	A,0A0H
-	OUT	-1
+IFDEF	ALT_ROM
+ROM2:	@SYSREG	0A0H
 
 	MVI	A,13+10h
 	OUT	0FEh
 
 	JMP	PROG_PAGE + ROM2P - BEGPRO
+ENDIF
 
 EXEC_A:
 	PUSH	H
@@ -124,6 +131,7 @@ BEGPRO:
 	RZ
 	JMP PROG_PAGE
 
+IFDEF	ALT_ROM
 ROM2P:	LXI	H,PROG_PAGE+1
 	MVI	M,0E0h
 	MVI	A,24h
@@ -132,11 +140,9 @@ ROM2P:	LXI	H,PROG_PAGE+1
 	OUT	0FEh
 	OUT	0FFh
 
-
-	IN	-1
-	MVI	A,080H
-	OUT	-1
+	@SYSPROG 080H
 	JMP	0F800h
+ENDIF
 
 ENDPRO:
 
@@ -150,6 +156,27 @@ LOOP:
 	INX	D
 	CALL	PROG_PAGE
 	JMP	LOOP
+
+LOOP_2:
+	MOV	C,A
+	MVI	B,0
+LOOP_20:
+	LDAX	D
+	ORA	A
+	RZ
+	MOV	L,A
+	INX	D
+	LDAX	D
+	INX	D
+LOOP_21:
+	.z80
+	OUT	(C), A
+	.8080
+	INX	B
+	DCR	L
+	JNZ	LOOP_21
+	JMP	LOOP_20
+
 ; Коды дешифратора:
 ; 0	- 0C200h - ВВ55 - 1
 ; 1	- 0C400h - ВВ55 - 2
@@ -160,7 +187,7 @@ LOOP:
 ; 6	- 0CC00h - ВИ53 - 1
 ; 7	- 0C600h - ВТ57
 ; 8	- 0C800h - ВИ53 - 2
-; 9	- 0C100h - SD_CNTR - контроллер SD-карточки
+; 9	- 0C100h - SD_CNTR - SD-card controller
 ;10	- 0D800h - SYMBOL GENERATOR RAM
 ;11	- 0CE00h - ТМ9 (Palmira Control Byte)
 ;12	- 0C300h - PI_SD
@@ -169,24 +196,25 @@ LOOP:
 ;14	- 0CA00h
 ;15	- 0F700h - RK60K Ports
 MAP:
-	;DB	1,5,3fh,5,40h,15h,40h,13
-	DB	1,0dh,3fh,0dh,40h,1dh,40h,0dh
+	DB	40h,0dh,40h,1dh,40h,0dh
 	DB	1,2  ; 0C000h - ВГ75
-	DB	1,9  ; 0C100h - SD_CNTR - контроллер SD-карточки
+	DB	1,9  ; 0C100h - SD_CNTR - SD-card controller
 IFDEF KBD_EMU
-	DB	1,9;0  ; 0C200h - ВВ55 - 1
+	DB	1,9;0	; 0C200h - ВВ55 - 1
 ELSE
-	DB	1,0  ; 0C200h - ВВ55 - 1
+	DB	1,0	; 0C200h - ВВ55 - 1
 ENDIF
-	DB	1,12 ; 0C300h - PI_SD
-	DB	1,1  ; 0C400h - ВВ55 - 2
-	DB	1,14 ; 0C500h - VDP TMS9918A
-	DB	2,7  ; 0C600h - ВТ57
-	DB	2,8  ; 0C800h - ВИ53 - 2
-	DB	2,14 ; 0CA00h - VDP TMS9918A
-	DB	2,6  ; 0CC00h - ВИ53 - 1
-	DB	2,11 ; 0CE00h - ТМ9  (Palmira Control Byte)
-	DB	8,1dh,8,10,30,4,0
+	DB	1,12	; 0C300h - PI_SD
+	DB	1,1	; 0C400h - ВВ55 - 2
+	DB	1,14	; 0C500h - VDP TMS9918A
+	DB	2,7	; 0C600h - ВТ57
+	DB	2,8	; 0C800h - ВИ53 - 2
+	DB	2,14	; 0CA00h - VDP TMS9918A
+	DB	2,6	; 0CC00h - ВИ53 - 1
+	DB	2,11	; 0CE00h - ТМ9  (Palmira Control Byte)
+	DB	8,1dh
+	DB	8,44h	; 8,10 ; D800-DFFF - SYMBOL GENERATOR RAM
+	DB	30,4,0
 
 APOGEE:
 	DB	"APOGEE.RKL"

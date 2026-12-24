@@ -5,8 +5,13 @@
 
 ;----------------------------------------------------------------------------
 
-INIT_VIDEO	EQU  F82DH
-INIT_STACK	EQU  0D800h
+INIT_VIDEO	EQU	0F82DH
+INIT_STACK	EQU	0D800h
+IFNDEF USE_DMA
+USER_PORT	equ	0C400H    ; Адрес КР580ВВ55
+SEND_MODE	 equ 10000000b ; Режим передачи (1 0 0 A СH 0 B CL)
+RECV_MODE	 equ 10010000b ; Режим приема (1 0 0 A СH 0 B CL)
+ENDIF
 
 ; MC codes
 STA_START	EQU 040h ; MC switched to command receive mode
@@ -604,6 +609,7 @@ EndCommand:
 ENDIF
 	RET
 
+IFDEF USE_DMA
 ;----------------------------------------------------------------------------
 ; Receive word in DE 
 ; A is corrupted.
@@ -639,6 +645,29 @@ SendWord:
 	DCX	D
 	LXI	B,8002h
 	JMP	SendDma
+ELSE
+;----------------------------------------------------------------------------
+; Receive word in DE 
+; A is corrupted.
+
+RecvWord:
+    CALL RecvByte
+    MOV  E, A
+    CALL RecvByte
+    MOV  D, A
+    RET
+    
+;----------------------------------------------------------------------------
+; Send word from HL 
+; A is corrupted.
+
+SendWord:
+    MOV		A, L
+    CALL	SendByte
+    MOV		A, H
+    JMP		SendByte
+    
+ENDIF
 ;----------------------------------------------------------------------------
 ; Send string
 ; HL - string
@@ -779,7 +808,8 @@ IFDEF USE_DMA
 ;DmaMode		EQU	BASE_W+1	;:	db RECV_MODE
 ;SDBUF_PTR	EQU	DmaMode+1	;:	ds  2
 ;SDBUF_SIZE	EQU	BASE_W+1	;:	ds  1
+ENDIF
+ENDIF
 SDBBUF		EQU	BASE_W+1	;:	ds  32
-ENDIF
-ENDIF
 SDBUF2		EQU	SDBBUF+32;:	ds	2
+

@@ -110,6 +110,7 @@ make all</NMakeReBuildCommandLine>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="..\sd_src\shell2\msxInit.asm" />
     <None Include="9918.asm" />
     <None Include="9918def.asm" />
     <None Include="9918font.asm" />
@@ -120,6 +121,7 @@ make all</NMakeReBuildCommandLine>
     <None Include="bootd.asm" />
     <None Include="bootds.asm" />
     <None Include="bootRom.asm" />
+    <None Include="d800.asm" />
     <None Include="DmaIo.asm" />
     <None Include="DUMP.ASM" />
     <None Include="F8X16.asm" />
@@ -138,7 +140,12 @@ make all</NMakeReBuildCommandLine>
     <None Include="MEM2A.ASM" />
     <None Include="MemTest.asm" />
     <None Include="MON580.ASM" />
+    <None Include="mon580.cfg" />
     <None Include="MON580.PRN" />
+    <None Include="mon580VG.cfg" />
+    <None Include="mon580VGr.cfg" />
+    <None Include="mon580_9918.cfg" />
+    <None Include="mon580_9918r.cfg" />
     <None Include="MonRKRom.asm" />
     <None Include="msx1.asm" />
     <None Include="port.asm" />

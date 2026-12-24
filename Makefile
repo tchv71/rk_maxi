@@ -15,7 +15,7 @@ clean:
 	del *.BIN
 	del *.NoiCtx
 
-all: init1.rkl init2.BIN init3.rkl RomCopy.BIN apogee.rkl port.rkl memtest.rkl SDDMA.rkl boot.rkl sdbios.rkl write.rkl sprite.rkl rk60k.rkl bootRom.rkl MON580.rkl sdbiosd.rkl bootd.rkl bootds.rkl sdbiosds.rkl init2.rkl init2a.rkl GetKey.rkl KeyTst.rkl tay.rkl msx1.rkl crc32.com 9918test.rkl
+all: init1.rkl init2.BIN init3.rkl RomCopy.BIN apogee.rkl port.rkl memtest.rkl SDDMA.rkl boot.rkl sdbios.rkl write.rkl sprite.rkl rk60k.rkl bootRom.rkl MON580.rkl sdbiosd.rkl bootd.rkl bootds.rkl sdbiosds.rkl init2.rkl init2a.rkl GetKey.rkl KeyTst.rkl tay.rkl msx1.rkl crc32.com 9918test.rkl d800.bin mon580VG.bin m5809918.bin
 
 init1.rkl: init1.BIN
 
@@ -168,11 +168,88 @@ sprite.rkl: sprite.bin
 #bootRom.rkl: bootRom.BIN
 #	../makerk/Release/makerk.exe 8600 $< $@
 
-MON580.REL: MON580.ASM F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+MON580V.REL: MON580.ASM VG F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	$(M80PATH)/M80 '$@,MON580V.PRN=$< /I/L'
 
-MON580.BIN: MON580.REL
+MON5809.REL: MON580.ASM 9918 F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	$(M80PATH)/M80 '$@,MON5809.PRN=$< /I/L'
 
-MON580.rkl: MON580.BIN
+MON580Vr.REL: MON580.ASM VGr F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	$(M80PATH)/M80 '$@,MON580Vr.PRN=$< /I/L'
+
+MON5809r.REL: MON580.ASM 9918r F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	$(M80PATH)/M80 '$@,MON5809r.PRN=$< /I/L'
+
+MON580VG.BIN: MON580V.REL
+	$(M80PATH)/L80 /P:100,$<,$@/N/Y/E
+	../m80noi/x64/Release/m80noi.exe mon580V.prn
+
+M5809918.BIN: MON5809.REL
+	$(M80PATH)/L80 /P:100,$<,$@/N/Y/E
+	../m80noi/x64/Release/m80noi.exe mon5809.prn
+
+MON580Vr.BIN: MON580Vr.REL
+	$(M80PATH)/L80 /P:100,$<,$@/N/Y/E
+	../m80noi/x64/Release/m80noi.exe mon580Vr.prn
+
+M58099r.BIN: MON5809r.REL
+	$(M80PATH)/L80 /P:100,$<,$@/N/Y/E
+	../m80noi/x64/Release/m80noi.exe mon5809r.prn
+
+MON580VG.rkl: MON580VG.BIN
 	../makerk/Release/makerk.exe 8000 $< $@
-	../m80noi/x64/Release/m80noi.exe mon580.prn
-	ftp.bat
+	#ftp.bat
+
+M5809918.rkl: M5809918.BIN
+	../makerk/Release/makerk.exe 8000 $< $@
+	#ftp.bat
+
+d800.rel: d800.ASM
+	$(M80PATH)/M80 '=$< /I/L'
+
+
+d800.bin: d800.rel
+	$(M80PATH)/L80 /P:100,$<,$@/N/Y/E
+
+
+VG: mon580VG.cfg
+	copy /y $< mon580.cfg
+	copy /y $< VG
+# touch equivalent
+	copy /b mon580.cfg +,,
+	copy /b mon580VG.cfg +,,
+	copy /b MON580_9918.cfg +,,
+
+VGR: mon580VGr.cfg
+	copy /y $< mon580.cfg
+	copy /y $< VGR
+# touch equivalent
+	copy /b mon580.cfg +,,
+	copy /b mon580VG.cfg +,,
+	copy /b mon580VGr.cfg +,,
+	copy /b MON580_9918.cfg +,,
+	copy /b MON580_9918r.cfg +,,
+
+9918: MON580_9918.cfg
+	copy /y $< mon580.cfg
+	copy /y $< 9918
+# touch equivalent
+	copy /b mon580.cfg +,,
+	copy /b mon580VG.cfg +,,
+	copy /b mon580VGr.cfg +,,
+	copy /b MON580_9918.cfg +,,
+	copy /b MON580_9918r.cfg +,,
+
+9918r: MON580_9918r.cfg
+	copy /y $< mon580.cfg
+	copy /y $< 9918r
+# touch equivalent
+	copy /b mon580.cfg +,,
+	copy /b mon580VG.cfg +,,
+	copy /b mon580VGr.cfg +,,
+	copy /b MON580_9918.cfg +,,
+	copy /b MON580_9918r.cfg +,,
+
+mon: mon580VG.bin m5809918.bin d800.bin
+	copy /b m5809918.bin + mon580VG.bin + ..\Mon580\f8x16.bin + ..\Mon580\zero4k.bin + d800.bin + ..\Mon580\f8x16.bin + ..\Mon580\zero4k.bin + d800.bin ..\Mon580\mon580_10.bin
+

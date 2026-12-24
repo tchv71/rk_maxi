@@ -527,9 +527,9 @@ RecvWord:
 
 SendWord:
     MOV		A, L
-    CALL	Send
+    CALL	SendByte
     MOV		A, H
-    JMP		Send
+    JMP		SendByte
     
 ;----------------------------------------------------------------------------
 ; Send string
@@ -539,8 +539,8 @@ SendWord:
 SendString:
      XRA	A
      ORA	M
-     JZ		Send
-     CALL	Send
+     JZ		SendByte
+     CALL	SendByte
      INX	H
      JMP	SendString
      
@@ -619,7 +619,7 @@ strcpy255_1:
 ;----------------------------------------------------------------------------
 ; Send byte from A.
 
-Send:
+SendByte:
     PUSH	H
     LHLD	BUF_PTR
     MOV		M,A

@@ -16,6 +16,9 @@
     <Filter Include="Source Files\9918">
       <UniqueIdentifier>{6e272e40-f561-4e6b-8498-a4b4182fadbb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\mon580">
+      <UniqueIdentifier>{a290c679-2d8b-4299-aaa3-32452657bd41}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="init.asm">
@@ -91,9 +94,6 @@
     <None Include="bootRom.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="MON580.ASM">
-      <Filter>Source Files</Filter>
-    </None>
     <None Include="F8X16.asm">
       <Filter>Source Files</Filter>
     </None>
@@ -103,13 +103,7 @@
     <None Include="MonRKRom.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="sdbiosR.asm">
-      <Filter>Source Files</Filter>
-    </None>
     <None Include="SendRcv.asm">
-      <Filter>Source Files</Filter>
-    </None>
-    <None Include="init2R.asm">
       <Filter>Source Files</Filter>
     </None>
     <None Include="init3.asm">
@@ -133,7 +127,6 @@
     <None Include="fMsx.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="MON580.PRN" />
     <None Include="GetKey.asm">
       <Filter>Source Files</Filter>
     </None>
@@ -160,6 +153,39 @@
     </None>
     <None Include="9918.asm">
       <Filter>Source Files</Filter>
+    </None>
+    <None Include="d800.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="..\sd_src\shell2\msxInit.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="init2R.asm">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="MON580.ASM">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="mon580_9918.cfg">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="mon580VG.cfg">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="sdbiosR.asm">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="mon580.cfg">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="MON580.PRN">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="mon580_9918r.cfg">
+      <Filter>Source Files\mon580</Filter>
+    </None>
+    <None Include="mon580VGr.cfg">
+      <Filter>Source Files\mon580</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

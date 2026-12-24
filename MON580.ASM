@@ -6,32 +6,21 @@
 	.Z80
 	aseg
 	ORG	100H
-VDP		EQU	98H
-VDP_TEXT_SCROLL	EQU	1
-USE_DMA		EQU	1
-MSX		EQU	1
-;MSX2		EQU	1
-;INT_ENABLE	EQU	1
-;INC_TO_ATTR	EQU	1 ; set next addr to attribute, set T_R1_INTERLEAVE_COLOR flag
-RAM		EQU	1
-;KBD_EMU	EQU	1
-;PROFILE	EQU	1
-MOUSE		EQU	1
-;MOUSE_POS	EQU	1
+	include mon580.cfg
 
 IFDEF	RAM
 	BASE    EQU	0B500H		; service memory cells
 ORGB		EQU	08000H
 ELSE
-	BASE    EQU	0D700H		;  service memory cells
+	BASE    EQU	0D700H		; service memory cells
 ORGB		EQU	0E000H
 ENDIF
 
 	BASE_W	EQU	BASE-100h
 IFNDEF VDP
-	SA48	EQU	0B6D0H		; 76D0 screen beginning in 48K mode
-	SA32	EQU	076D0H		; 76D0 screen beginning in 32K mode
-	SA16	EQU	036D0H		; 36D0 screen beginning in 16K mode
+	SA48	EQU	0B6D0H		; 0B6D0h screen beginning in 48K mode
+	SA32	EQU	076D0H		;  76D0h screen beginning in 32K mode
+	SA16	EQU	036D0H		;  36D0h screen beginning in 16K mode
 ELSE
 	SA48	EQU	0		; 0 screen beginning in 48K mode
 	SA32	EQU	0		; 0 screen beginning in 32K mode
@@ -47,7 +36,6 @@ ENDIF
 
 RABADR	EQU	ORGB+1800H
 
-T9918_MOD_ORG	EQU	ORGB+103H
 MON_MOD_ORG	EQU	ORGB+0A40H
 SD_MOD_ORG	EQU	ORGB+15D0h
 
@@ -173,13 +161,6 @@ LOOP	MACRO	ADDR
 	include init2R.asm
 ;*******************************************************************************
 	.Z80
-IF 0
-	rept	200H
-	if	$ ne T9918_MOD_ORG
-		defb	255
-	endif
-	endm
-ENDIF
 ;*******************************************************************************
 NXT_S:	PUSH	BC
 	LD	BC,SCR_WIDTH
@@ -188,73 +169,6 @@ NXT_S:	PUSH	BC
 	RET
 
 IFDEF VDP
-T_ShAddrReadBytes:
-	PUSH	HL
-	PUSH	BC
-	EX	DE,HL
-	CALL	T_SetAddrReadHL
-	EX	DE,HL
-T_ShortReadBytes:
-	IN	A,(VDP)
-	LD	(HL),A
-	INC	HL
-	DEC	B
-	JP	NZ, T_ShortReadBytes
-	POP	BC
-	POP	HL
-	RET
-
-T_ShAddrWriteBytes:
-	PUSH	BC
-	LD	B,D
-	LD	C,E
-	CALL	T_SetAddrWrite
-	POP	BC
-
-T_ShortWriteBytes:
-	LD	A,(HL)
-	OUT	(VDP), A
-	INC	HL
-	DEC	B
-	JP	NZ, T_ShortWriteBytes
-	RET
-
-ReadHLEk:
-	LD	HL,(SCR_ADR)
-ReadHL:
-	CALL	T_SetAddrReadHL
-	IN	A,(VDP)
-	RET
-
-T_SetAddrWriteHL:
-	LD	A,H
-	OR	40H
-	LD	H,A
-T_SetAddrReadHL:
-	DI
-	LD	A,L
-	OUT	(VDP+1),A
-	LD	A,H
-	OUT	(VDP+1),A
-IFDEF INT_ENABLE
-	EI
-ENDIF
-	RET
-
-WriteHL2:
-	PUSH	AF
-	DI
-	LD	A,L
-	OUT	(VDP+1),A
-	LD	A,H
-	OR	40h
-	OUT	(VDP+1),A
-IFDEF INT_ENABLE
-	EI
-ENDIF
-	POP	AF
-	OUT	(VDP),A
-	RET
 WriteHLMoveRight:
 	DI
 	LD	A,L
@@ -262,138 +176,31 @@ WriteHLMoveRight:
 	LD	A,H
 	OR	40h
 	OUT	(VDP+1),A
-IFDEF INT_ENABLE
+  IFDEF INT_ENABLE
 	EI
-ENDIF
+  ENDIF
 	LD	A,C
 	OUT	(VDP),A
-IFDEF MSX
+  IFDEF MSX
 	LD	(CURSYM), A
-ENDIF
-IFDEF	INC_TO_ATTR
+  ENDIF
+  IFDEF	INC_TO_ATTR
 	LD	A,0F4h
 	OUT	(VDP),A
-ENDIF
+  ENDIF
 	JP	COD_18
-
-
-T_SetAddrWrite:
-	LD	A,B
-	OR	40h
-	LD	B,A
-T_SetAddrRead:
-	DI
-	LD	A,C
-	OUT	(VDP+1),A
-	LD	A,B
-	OUT	(VDP+1),A
-IFDEF INT_ENABLE
-	EI
 ENDIF
-	RET
-T_FillHL:
-	PUSH	BC
-	LD	B,H
-	LD	C,L
-	LD	E,A
-	CALL	T_SetAddrWrite
-	POP	BC
-	JP	@loop40
-
-T_FillWord:
-	PUSH	BC
-	LD	B,H
-	LD	C,L
-	CALL	T_SetAddrWrite
-	POP	BC
-TFW01:
-	LD	A,D
-	OUT	(VDP),A
-	LD	A,E
-	OUT	(VDP),A
-	DEC	BC
-	LD	A,B
-	OR	C
-	JP	NZ, TFW01
-	RET
 
 	include TMS_DEF.ASM
-
-; reset registers and clear all 16KB of video memory
-T_Reset:
-	; blank the screen with 16KB enabled
-	LD	B, T_REG_1
-	LD	C, T_R1_RAM_16K
-	CALL	T_WriteRegValue
-
-	LD	B, T_REG_0
-	LD	C, 0
-	CALL	T_WriteRegValue
-
-	LD	B, T_REG_7_FG_BG_COLOR
-	LD	C, T_TRANSPARENT OR (T_TRANSPARENT SHL 4)
-	CALL	T_WriteRegValue
-
-vmem_memset:
-	LD	DE, 0			; clear entire VRAM
-	LD	BC, 4000h
-	XOR	A
-	;JMP	T_Fill ; fallthrough
-
-T_Fill:
-	PUSH	BC
-	LD	B,D
-	LD	C,E
-	LD	E,A
-	CALL	T_SetAddrWrite
-	POP	BC
-@loop40:
-	LD	A,E
-	OUT	(VDP),A
-	DEC	BC
-	LD	A,B
-	OR	C
-	JP	NZ, @loop40
-	RET
-T_FillSh:
-	PUSH	BC
-	LD	B,D
-	LD	C,E
-	LD	E,A
-	CALL	T_SetAddrWrite
-	POP	BC
-	LD	A,E
-FSH01:
-	OUT	(VDP),A
-	DEC	B
-	JP	NZ, FSH01
-	RET
-
-T_WriteBytes:
-	LD	A,(HL)
-	OUT	(VDP),A
-	INC	HL
-	DEC	DE
-	LD	A,D
-	OR	E
-	JP	NZ,T_WriteBytes
-	RET
-
-; C - value
-; B - reg
-T_WriteRegValue:
-	;CALL	T_WriteAddr
-	LD	A,C
-	DI
-	OUT	(VDP+1),A
-	LD	A,B
-	OR	80H
-IFDEF INT_ENABLE
-	EI
-ENDIF
-	OUT	(VDP+1),A
-	RET
-ENDIF
+	include msxInit.asm
+tmsFont:
+  IFDEF MSX
+	include fontMsx.ASM
+  ELSE
+	include F8X16.ASM
+	;include F8X16EN.ASM
+  ENDIF
+tmsFontEnd:
 
 SetVDP:
 	PUSH	DE
@@ -409,141 +216,6 @@ ENDIF
 	POP	DE
 	RET
 
-IFDEF VDP
-T_InitialiseText80:
-	;CALL	T_Reset
-	PUSH	AF
-	;CALL	vmem_memset
-
-
-	; non-bitmap color and pattern table configuration
-	LD	HL,InitTbl11
-	CALL	T_SetRegs
-
-	LD	BC, T_T80_VRAM_PATT_ADDRESS ; load font from address in bc
-	CALL	T_SetAddrWrite
-
-	POP	AF
-	;CP	80H
-IFDEF MSX
-	;JP	Z,font16
-	LD	HL, tmsFont
-	LD	DE, tmsFontEnd - tmsFont
-	CALL	T_WriteBytes
-ELSE
-font16:
-	LD	HL, tmsFont
-	LD	DE, tmsFontEnd - tmsFont ; tmsFontBytes
-	CALL	T_WriteBytes
-ENDIF
-
-
-;	LD	BC, T_T80_VRAM_SPR_PATT_ADDRESS
-;	CALL	T_SetAddrWrite
-;	LD	HL, MouseCursor
-;	LD	DE, 8 * 4
-;	CALL	T_WriteBytes
-;
-;	LD	BC, T_T80_VRAM_SPR_PATT_ADDRESS + 800h
-;	CALL	T_SetAddrWrite
-;	LD	HL, McSecondPlane
-;	LD	DE, 8 * 4
-;	CALL	T_WriteBytes
-;
-;	LD	BC, T_T80_VRAM_SPR_ATTR_ADDRESS
-;	CALL	T_SetAddrWrite
-;	LD	HL, MouseAttr
-;	LD	DE, 4
-;	CALL	T_WriteBytes
-
-; Cursor pattern
-IFNDEF	MSX
-	LD	HL, T_T80_VRAM_PATT_ADDRESS + 255*16
-	LD	A,255
-	LD	BC,16
-	CALL	T_FillHL
-ELSE
-	LD	HL, T_T80_VRAM_PATT_ADDRESS + 255*8
-	LD	A,255
-	LD	BC,8
-	CALL	T_FillHL
-ENDIF
-	LD	HL, InitTbl12
-	CALL	T_SetRegs
-
-	LD	A,0D0H
-	LD	DE, T_T80_VRAM_SPR_ATTR_ADDRESS
-	LD	BC, 128
-	CALL	T_FILL
-	RET
-T_SetRegs:
-	LD	B,(HL)
-	INC	B
-	RET	Z
-	DEC	B
-	INC	HL
-	LD	C,(HL)
-	INC	HL
-	CALL	T_WriteRegValue
-	JP	T_SetRegs
-
-InitTbl11:
-IFNDEF MSX
-	DB	P9918_REG_57_UNLOCK, P9918_R57_UNLOCK 
-	DB	P9918_REG_57_UNLOCK, P9918_R57_UNLOCK
-ENDIF
-	DB	T_REG_3_COLOR_TABLE,	T_T80_VRAM_COLOR_ADDRESS / 40h ;				3000h or 1800h MSX
-	DB	T_REG_4_PATTERN_TABLE,	T_T80_VRAM_PATT_ADDRESS / 800h ;				2000h or 1000h MSX
-	DB	T_REG_2_NAME_TABLE,	LOW ( (T_T80_VRAM_NAME_ADDRESS / 400h) AND 0fh);7Ch OR 3;	0000h
-	DB	T_REG_5_SPRITE_ATTR_TABLE, T_T80_VRAM_SPR_ATTR_ADDRESS / 80h;				0A00h + 512 = 0C00h ; 20H
-	db	T_REG_6_SPRITE_PATT_TABLE, T_T80_VRAM_SPR_PATT_ADDRESS / 800h;				1000H
-	DB	0FFh
-
-InitTbl12:
-IFDEF	MSX
-	;DB	T_REG_9,		0 // vdp_set_screen_lines(VDP_SCREEN_LINES_192);
-	DB	T_REG_0,		T_R0_EXT_VDP_DISABLE OR T_R0_MODE_TEXT80
-IFDEF INC_TO_ATTR
-	DB	T_REG_1,		T_R1_RAM_16K OR T_R1_MODE_TEXT OR T_R1_DISP_ACTIVE OR T_R1_IN“≈RLEAVE_COLOR
-ELSE
-	DB	T_REG_1,		T_R1_RAM_16K OR T_R1_MODE_TEXT OR T_R1_DISP_ACTIVE; OR T_R1_IN“≈RLEAVE_COLOR
-ENDIF
-	DB	P9918_REG_49_ENHANCED1,		0	;  set 24 row mode
-	DB	P9918_REG_50_ENHANCED2,		10h	;  unset Position-based tile attributes
-ELSE
-	DB	T_REG_0,		T_R0_EXT_VDP_DISABLE OR T_R0_MODE_TEXT80 OR T_R0_MODE_TEXT8_16_80
-IFDEF INC_TO_ATTR
-	DB	T_REG_1,		T_R1_MODE_TEXT OR T_R1_DISP_ACTIVE OR T_R1_INTERLEAVE_COLOR OR T_R1_SPR_16; OR T_R1_SPR_MAG2
-ELSE
-	DB	T_REG_1,		T_R1_MODE_TEXT OR T_R1_DISP_ACTIVE; OR T_R1_SPR_16
-ENDIF
-	DB	P9918_REG_49_ENHANCED1,		40h ; // set 30 row mode
-	DB	P9918_REG_50_ENHANCED2,		2   ; // set Position-based tile attributes
-	DB	P9918_REG_51_MAX_SPRITES,	8   ; // Max sprites
-	;DB	P9918_REG_24_PALETTE_SELECT,	20H ; // Use palette 2 for sprites
-ENDIF
-	DB	T_REG_7_FG_BG_COLOR,	T_DK_BLUE OR (T_WHITE SHL 4)
-	;DB	36h, 3fh
-	;DB	37h, 0
-	DB	0FFh
-
-
-tmsFont:
-IFDEF MSX
-	include fontMsx.ASM
-ELSE
-	include F8X16.ASM
-	;include F8X16EN.ASM
-ENDIF
-tmsFontEnd:
-ENDIF
-	;rept	0E00H
-	;if	(LOW($) MOD 16 ne 0)
-	;	defb	255
-	;endif
-	;endm
-
-	;.dephase
 	.8080
 	include MonRkRom.asm
 	include sdbiosR.asm
@@ -715,7 +387,11 @@ SDERR:
 	OR	A
 	RET	Z
 	PUSH	AF
+IFDEF	MSX
+	CALL	RST_28
+ELSE
 	CALL	RST_18
+ENDIF
 	defb	13,10,'o{ibka SD:', ' ' + 80H
 	POP	AF
 	CALL	HEX_A
@@ -954,7 +630,11 @@ EW5:	CALL	GET_FN
 	CP	8 ; file exists
 	JP	NZ,EW4
 
+IFDEF	MSX
+	CALL	RST_28
+ELSE
 	CALL	RST_18
+ENDIF
 	defb	'perezapisatx? [Y/.]:', ' ' + 80H
 	CALL	CONIN2
 	CP	'Y'
@@ -983,7 +663,11 @@ EW4:	CALL	SDERR
 	LD	A,1
 	LD	(EMU_MD),A
 
+IFDEF	MSX
+	CALL	RST_28
+ELSE
 	CALL	RST_18
+ENDIF
 	defb	13,10,'zapisx:', ' ' + 80H
 
 	JP	EW3
@@ -1041,7 +725,11 @@ ER9:	CALL	GET_FN
 	CALL	SDERR
 	JP	NZ,ER3
 
+IFDEF	MSX
+	CALL	RST_28
+ELSE
 	CALL	RST_18
+ENDIF
 	defb	'~tenie:', ' ' + 80H
 
 	; read from file
@@ -1079,7 +767,12 @@ ER5:	POP	BC
 	POP	DE
 	POP	HL
 	RET
-ER8:	CALL	RST_18
+ER8:
+IFDEF	MSX
+	CALL	RST_28
+ELSE
+	CALL	RST_18
+ENDIF
 	defb	'net fajla', ' ' + 80H
 	LD	HL,FLDR
 	CALL	MSGH
@@ -1210,7 +903,12 @@ FB1:	LD	HL,SDBUF
 GET_FN:
 	PUSH	BC
 	PUSH	DE
-GF1:	CALL	RST_18
+GF1:
+IFDEF	MSX
+	CALL	RST_28
+ELSE
+	CALL	RST_18
+ENDIF
 	defb	10,13,'imq fajla[.RKL] (wk-spisok, ar2-otmena):', 20H + 80H
 	CALL	GETLN2
 	JP	C,GF3
@@ -1258,7 +956,11 @@ LST_FN:
 	XOR	A
 	LD	(COMBUF-1),A
 
+IFDEF	MSX
+	CALL	RST_28
+ELSE
 	CALL	RST_18
+ENDIF
 	defb	10,13,'fajly w', 20H + 80H
 	LD	HL,FLDR
 	CALL	MSGH
@@ -1608,7 +1310,7 @@ ENDIF
 	RET	Z
 
 ShowMouse:
-IF 1
+IFDEF VDP
 	PUSH	HL
 	PUSH	BC
 	LD	BC, T_T80_VRAM_SPR_ATTR_ADDRESS
@@ -1765,6 +1467,85 @@ CursOn:
 
 	jp	ESCRES
 
+DIR_P:
+	CALL	CHXHL@
+	PUSH	HL
+	CALL	GETLIN
+	POP	HL
+	JP	NC, EMPTY_INP
+	PUSH	HL
+	CALL	GET_HL
+	LD	A,L
+	POP	HL
+	CALL	@OUT
+	JP	DIR_P
+
+; ??????????????????????????????????????????????
+
+MSGH:	LD	A,(HL)			; 11 + 4 bytes
+	OR	A
+	RET	Z
+	AND	7Fh
+	CALL	SCOUTA
+	LD	A,(HL)
+	INC	HL
+	OR	A
+	RET	M
+	JP	MSGH
+
+
+IFDEF	MSX
+RST_28: EX	(SP),HL		; 6 bytes
+	CALL	MSGHR
+	EX	(SP),HL
+	RET
+
+MSGHR:	LD	A,(HL)			; 11 bytes
+	OR	A
+	RET	Z
+	CP	60h
+	JP	C, MSGHR01
+	ADD	A, 80h
+MSGHR01:
+	CALL	SCOUTA
+	LD	A,(HL)
+	INC	HL
+	OR	A
+	RET	M
+	JP	MSGHR
+ENDIF
+
+_@INOUT:
+	LD	E, 0C9h
+	PUSH	DE
+	LD	D, L
+	LD	E, H
+	PUSH	DE
+	LD	HL, 0
+	ADD	HL, SP
+	POP	DE
+	POP	DE
+	JP	(HL)
+
+; ??????????????????????????????????????????????
+TSK2:
+	PUSH	HL
+	LD	HL, Rept
+	DEC	(HL)
+	POP	HL
+	JP	NZ, WaitKey
+	PUSH	AF
+	LD	A,ReptVal
+	LD	(Rept), A
+	POP	AF
+
+	DEC	H			; A = key code, H = COUNT
+	JP	NZ,WaitKey		; 39 bytes
+	INC	A
+	JP	Z,SetKbdFlg		; if FF - reset flags
+	JP	TheSameKey+3
+
+
 	rept	600H
 	if	$ ne ORGB+1800H
 		defb	255
@@ -1861,7 +1642,7 @@ WARMST:				; Warm_BOOT
 	LD	A,(HL)
 	CP	0DH
 	RET	Z
-
+IF 0
 	PUSH	AF
 	CALL	GETPRM
 	LD	HL,(PAR_BC)		; Z80: LD BC,(PAR_BC)
@@ -1908,9 +1689,73 @@ WARMST:				; Warm_BOOT
 	JP	Z,DIR_Z
 	JP	ERROR
 
-;  	rept	5
-;	defb	0
-;	endm
+ELSE
+KEY_CMD macro key, addr
+	DB	key
+	DW	addr
+	ENDM
+
+	LD	HL, CmdTbl-3
+ChkCmdLoop:
+	inc	hl
+	inc	hl
+	inc	hl
+	ld	e, (hl)
+	inc	e
+	jp	z, ERROR
+	cp	(hl)
+	jp	nz, ChkCmdLoop
+
+RunCmd:	inc	hl
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	PUSH	DE	
+	PUSH	AF
+	CALL	GETPRM
+	LD	HL,(PAR_BC)		; Z80: LD BC,(PAR_BC)
+	LD	C,L
+	LD	B,H
+	LD	HL,(PAR_DE)		; Z80: LD BC,(PAR_DE)
+	EX	DE,HL
+	LD	HL,(PAR_HL)
+	POP	AF
+	ret
+
+
+CmdTbl:
+KEY_CMD	'D', DIR_D
+KEY_CMD	'C', DIR_C
+KEY_CMD	'S', DIR_S
+KEY_CMD	'T', DIR_T
+KEY_CMD	'M', DIR_M
+KEY_CMD	'G', DIR_G
+KEY_CMD	'I', DIR_I
+KEY_CMD	'O', DIR_O
+KEY_CMD	'N', DIR_N
+KEY_CMD	'B', DIR_B
+KEY_CMD	'L', DIR_L
+KEY_CMD	'R', DIR_R
+KEY_CMD	'F', DIR_F
+KEY_CMD	'A', DIR_A
+KEY_CMD	'E', DIR_E
+KEY_CMD	'Z', DIR_Z
+KEY_CMD 'P', DIR_P
+DB	0FFh
+
+EMPTY_INP:
+	CALL	@IN
+	CALL	HEXABL
+	JP	DIR_P
+
+
+	rept	0EEh - ($ - RABADR)
+	defb	0ffh
+	endm
+
+
+
+ENDIF
 
 ; ??????????????????????????????????????????????
 
@@ -2250,16 +2095,7 @@ AFD77:	DEC	C
 	POP	BC
 	JP	AFD77
 
-; ??????????????????????????????????????????????
-
-MSGH:	LD	A,(HL)			; 11 bytes
-	OR	A
-	RET	Z
-	CALL	SCOUTA
-	INC	HL
-	RET	M
-	JP	MSGH
-
+	DS	11
 ; ??????????????????????????????????????????????
 
 AF996:	CALL	CHK_F4			; 11 bytes
@@ -2434,7 +2270,17 @@ SET_RL:	LD	(RUSLAT),A		; 6 bytes
 
 ; ??????????????????????????????????????????????
 
-	rept	12
+@OUT:
+	PUSH	HL
+	PUSH	DE
+	LD	H, 0D3h
+_@OUT0:
+	CALL	_@INOUT
+	POP	DE
+	POP	HL
+	RET
+@OUT01:
+	rept	12 - (@OUT01-@OUT)
 	defb	0
 	endm
 IFNDEF	VDP
@@ -2461,7 +2307,15 @@ HEXHL@:	LD	A,H
 LDBS:	LD	A,8
 	JP	LDBYTE
 
-	rept	16
+@IN:
+	PUSH	HL
+	PUSH	DE
+	LD	H, 0DBh
+	JP	_@OUT0
+
+
+_@OUT1:
+	rept	16 - (_@OUT1 - @IN)
 	defb	0
 	endm
 
@@ -2668,6 +2522,7 @@ DIR_F:
 	CALL	AF999
 	JP	DIR_F
 
+
 	rept	13
 	defb	0
 	endm
@@ -2716,7 +2571,9 @@ NO_ESC:	LD	A,C
 IFNDEF VDP
 	AND	7FH
 ELSE
-	AND	7FH
+	nop
+	nop
+	;AND	7FH
 ENDIF
 	CP	7
 	JP	Z,BEEP
@@ -3156,6 +3013,7 @@ ENDIF
 	LD	BC,SCR_WIDTH*SCR_YOFS+SCR_XOFS
 	ADD	HL,BC
 	RET
+IFDEF VDP
 WAIT_VDP:
 SC00:
 	;IN	A, (VDP+1)
@@ -3172,7 +3030,7 @@ SC01:
 	;VDP_SET_REGISTER(0x0f,0); // register to read = SR0
 	LD	BC,0F00h
 	JP	T_WriteRegValue
-
+ENDIF
 ; ??????????????????????????????????????????????
 
 AFB86:	LD	C,(HL)			; 10 bytes
@@ -3288,8 +3146,12 @@ ENDIF
 	LD	DE,DFLDR+4
 	CALL	DIR_T
 
+IFDEF	MSX
+	CALL	RST_28
+ELSE
 	CALL	RST_18
-TITR:	defb	1FH,'sewernaq palxmira 1.3', 0
+ENDIF
+	defb	1FH,'sewernaq palxmira 1.3', 0
 
 	CALL	PUSK_VG
 
@@ -3382,15 +3244,15 @@ SCRL2:	defb	0D1H,73H,23H,72H,23H,0D1H,73H,23H,72H,23H
 	POP	HL
 	RET
 ELSE
-IFDEF VDP_TEXT_SCROLL
-IF 1
+  IFDEF VDP_TEXT_SCROLL
+    IF 1
 	PUSH	HL
 	CALL	CursorHide
-IFDEF MSX
+     IFDEF MSX
 	LD	HL,(SYMADR)
 	LD	A,(CURSYM)
 	CALL	WriteHL2
-ENDIF
+     ENDIF
 	LD	HL,ScrollRegs
 	CALL	T_SetRegs
 	POP	HL
@@ -3405,69 +3267,72 @@ ScrollRegs:
 	DB	46,0E0h
 	DB	0Fh,2
 	DB	0FFh
-ELSE
-	;PUSH	BC
-	PUSH	HL
-	LD	B, T_REG_SCROLL_Y
-	LD	HL, ScrollLine
-	INC	(HL)
-	LD	A, SCR_HEIGHT
-	CP	(HL)
-	JP	NZ, $+5
-	LD	(HL), 0
-	LD	C, (HL)
-	CALL	T_WriteRegValue
-	POP	HL
-	;POP	BC
-	
-	LD	A, (ScrollLine)
-	OR	A
-	JP	NZ, $+5
-	LD	A, SCR_HEIGHT
-IF 1
-	DEC	A
-	;PUSH	BC
-	LD	L, A
-	LD	H, 0
-	ADD	HL, HL
-	ADD	HL, HL
-	ADD	HL, HL
-	ADD	HL, HL
-	LD	C, L
-	LD	B, H
-	ADD	HL, HL
-	ADD	HL, HL
-	ADD	HL, BC
-	;POP	BC
-	;JP	DL02
-ELSE
-	LD	HL, 0
-DL01:
-	DEC	A
-	JP	Z, DL02
-	PUSH	AF
-	CALL	NXT_S
-	POP	AF
-	JP	DL01
-ENDIF
-DL02:
-	;PUSH	BC
-	PUSH	DE
-	LD	BC, SCR_WIDTH
-	LD	DE,4Fh
-	CALL	T_FillWord
-	POP	DE
-	;POP	BC
-	RET
-ENDIF
-ELSE
+;    ELSE
+;	;PUSH	BC
+;	PUSH	HL
+;	LD	B, T_REG_SCROLL_Y
+;	LD	HL, ScrollLine
+;	INC	(HL)
+;	LD	A, SCR_HEIGHT
+;	CP	(HL)
+;	JP	NZ, $+5
+;	LD	(HL), 0
+;	LD	C, (HL)
+;	CALL	T_WriteRegValue
+;	POP	HL
+;	;POP	BC
+;	
+;	LD	A, (ScrollLine)
+;	OR	A
+;	JP	NZ, $+5
+;	LD	A, SCR_HEIGHT
+;      IF 1
+;	DEC	A
+;	;PUSH	BC
+;	LD	L, A
+;	LD	H, 0
+;	ADD	HL, HL
+;	ADD	HL, HL
+;	ADD	HL, HL
+;	ADD	HL, HL
+;	LD	C, L
+;	LD	B, H
+;	ADD	HL, HL
+;	ADD	HL, HL
+;	ADD	HL, BC
+;	;POP	BC
+;	;JP	DL02
+;      ELSE
+;	LD	HL, 0
+;DL01:
+;	DEC	A
+;	JP	Z, DL02
+;	PUSH	AF
+;	CALL	NXT_S
+;	POP	AF
+;	JP	DL01
+;      ENDIF
+;DL02:
+;	;PUSH	BC
+;	PUSH	DE
+;	LD	BC, SCR_WIDTH
+;	LD	DE,4Fh
+;	CALL	T_FillWord
+;	POP	DE
+;	;POP	BC
+;	RET
+    ENDIF
+  ELSE
 	PUSH	HL
 	PUSH	DE
 	PUSH	BC
 
+    IFNDEF MSX
 	LD	BC, T_R1_MODE_TEXT OR T_R1_DISP_ACTIVE OR (T_REG_1 SHL 8) 
 	CALL	T_WriteRegValue
+    ENDIF
 
+	; Cursor off
 	LD	HL,(SYMADR)
 	INC	HL
 	LD	A,H
@@ -3493,6 +3358,7 @@ DL01:
 	LD	B, SCR_WIDTH; * 2
 	CALL	T_ShAddrReadBytes
 	POP	DE
+	LD	HL,STRBUF
 	LD	B, SCR_WIDTH; * 2
 	CALL	T_ShAddrWriteBytes
 	POP	DE
@@ -3506,15 +3372,16 @@ DL01:
 	;EX	DE,HL
 	LD	DE,0;4Fh
 	CALL	T_FillWord
+    IFNDEF MSX
 
 	LD	BC, T_R1_MODE_TEXT OR T_R1_DISP_ACTIVE OR T_R1_INTERLEAVE_COLOR OR (T_REG_1 SHL 8)
 	CALL	T_WriteRegValue
-
+    ENDIF
 	POP	BC
 	POP	DE
 	POP	HL
 	RET
-ENDIF
+  ENDIF
 ; +--------------------+
 ; |0                   |
 ; |1                   |
@@ -3524,26 +3391,7 @@ ENDIF
 ; +--------------------+
 
 
-ENDIF
-; ??????????????????????????????????????????????
-TSK2:
-	PUSH	HL
-	LD	HL, Rept
-	DEC	(HL)
-	POP	HL
-	JP	NZ, WaitKey
-	PUSH	AF
-	LD	A,ReptVal
-	LD	(Rept), A
-	POP	AF
-
-	DEC	H			; A = key code, H = COUNT
-	JP	NZ,WaitKey		; 39 bytes
-	INC	A
-	JP	Z,SetKbdFlg		; if FF - reset flags
-	JP	TheSameKey+3
-
-
+ENDIF ; IFNDEF VDP
 
   if	$ ge	1 AND $ le ORGB+1800h
 	if1
