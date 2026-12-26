@@ -220,6 +220,27 @@ ENDIF
 	include MonRkRom.asm
 	include sdbiosR.asm
 	.z80
+SYNC_TM9:
+	AND	80h
+	JP	NZ, STM9_00
+	LD	DE, MapRk
+	LD	A, 80h
+	JP	STM9_01
+STM9_00:
+	LD	DE,MAP_C0
+	LD	A, 0C0h
+STM9_01:
+	JP	0E003h
+
+MapRk:
+	DB	20h, 0 ; vv55 - 8000h - 9fffh
+	DB	20h, 1 ; 0A000h - 0BFFFh
+	DB	20h, 2 ; 0C000h - 0DFFFh
+	DB	10h, 4
+	DB	0
+
+
+
 	rept	0A00H
 	if	$ ne ORGB+1000H
 		defb	255
@@ -461,6 +482,7 @@ SETMOD:	LD	HL,TM9VAL
 	LD	A,(HL)
 	OR	80H
 	LD	(TM9),A
+	CALL	SYNC_TM9
 	LD	A,(HL)
 	AND	7FH
 	LD	(HL),A
@@ -2919,65 +2941,65 @@ CLSLOO:	LD	(HL),0
 	CP	C
 	JP	C,CLSLOO
 ELSE
-IF 0
-	LD	HL, T_T80_VRAM_NAME_ADDRESS
-	LD	BC,SCR_WIDTH * SCR_HEIGHT
-	LD	DE, 0F4h
-	CALL	T_FillWord
-ELSE
-IF 0
-	LD	BC, 38*256 + 0
-	LD	DE, 44*256 + 0
-	CALL	Cmd_HMMV
-	LD	BC, 38*256+96
-	LD	DE, 44*256 + 0F4h
-	CALL	Cmd_HMMV
-	LD	HL,T_T80_VRAM_NAME_ADDRESS
-	LD	DE, 0
-Cmd_HMMV:
-	CALL	T_WriteRegValue
-	LD	B,D
-	LD	C,E
-	CALL	T_WriteRegValue
-	LD	HL, ScrClrRegs
-	CALL	T_SetRegs
-	JP	HOME
-WAIT_VDP:
-SC00:
-	;IN	A, (VDP+1)
-	;AND	1
-	;JP	Z, SC00
-	LD	BC,0
-SC01:
-	INC	BC
-	IN	A, (VDP+1)
-	AND	1
-	JP	NZ, SC01
-
-
-	;VDP_SET_REGISTER(0x0f,0); // register to read = SR0
-	LD	BC,0F00h
-	JP	T_WriteRegValue
-
-ScrClrRegs:
-	DB	36, 0		; DX
-	DB	37, 0		; DX
-	;DB	38, 0		; DY
-	DB	39, 0		; DY
-	DB	40, LOW(4*128)	; NX
-	DB	41, HIGH(4*128)	; NX
-	DB	42, 19;15		; NY
-	DB	43, 0		; NY
-	;DB	44, '*'		; CLR
-	DB	45,0
-	DB	46,0C0h		; HMMV command
-	DB	0Fh,2
-	DB	0FFh
-ELSE
-IFNDEF MSX
+  IF 0
+;	LD	HL, T_T80_VRAM_NAME_ADDRESS
+;	LD	BC,SCR_WIDTH * SCR_HEIGHT
+;	LD	DE, 0F4h
+;	CALL	T_FillWord
+  ELSE
+    IF 0
+;	LD	BC, 38*256 + 0
+;	LD	DE, 44*256 + 0
+;	CALL	Cmd_HMMV
+;	LD	BC, 38*256+96
+;	LD	DE, 44*256 + 0F4h
+;	CALL	Cmd_HMMV
+;	LD	HL,T_T80_VRAM_NAME_ADDRESS
+;	LD	DE, 0
+;Cmd_HMMV:
+;	CALL	T_WriteRegValue
+;	LD	B,D
+;	LD	C,E
+;	CALL	T_WriteRegValue
+;	LD	HL, ScrClrRegs
+;	CALL	T_SetRegs
+;	JP	HOME
+;WAIT_VDP:
+;SC00:
+;	;IN	A, (VDP+1)
+;	;AND	1
+;	;JP	Z, SC00
+;	LD	BC,0
+;SC01:
+;	INC	BC
+;	IN	A, (VDP+1)
+;	AND	1
+;	JP	NZ, SC01
+;
+;
+;	;VDP_SET_REGISTER(0x0f,0); // register to read = SR0
+;	LD	BC,0F00h
+;	JP	T_WriteRegValue
+;
+;ScrClrRegs:
+;	DB	36, 0		; DX
+;	DB	37, 0		; DX
+;	;DB	38, 0		; DY
+;	DB	39, 0		; DY
+;	DB	40, LOW(4*128)	; NX
+;	DB	41, HIGH(4*128)	; NX
+;	DB	42, 19;15		; NY
+;	DB	43, 0		; NY
+;	;DB	44, '*'		; CLR
+;	DB	45,0
+;	DB	46,0C0h		; HMMV command
+;	DB	0Fh,2
+;	DB	0FFh
+    ELSE
+      IFNDEF MSX
 	LD	BC,0150h
 	CALL	T_WriteRegValue
-ENDIF
+      ENDIF
 
 	LD	DE, T_T80_VRAM_NAME_ADDRESS
 	LD	BC,SCR_WIDTH * SCR_HEIGHT
@@ -2989,13 +3011,13 @@ ENDIF
 	LD	A, 0F4h
 	CALL	T_Fill
 
-IFNDEF MSX
+      IFNDEF MSX
 	LD	BC,0154h
 	CALL	T_WriteRegValue
-ENDIF
+      ENDIF
 
-ENDIF
-ENDIF
+    ENDIF
+  ENDIF
 ENDIF
 	LD	HL,CURSOFF_F
 	LD	A,(HL)

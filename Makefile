@@ -168,16 +168,20 @@ sprite.rkl: sprite.bin
 #bootRom.rkl: bootRom.BIN
 #	../makerk/Release/makerk.exe 8600 $< $@
 
-MON580V.REL: MON580.ASM VG F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+MON580V.REL: MON580.ASM mon580VG.cfg  F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	copy /y mon580VG.cfg mon580.cfg
 	$(M80PATH)/M80 '$@,MON580V.PRN=$< /I/L'
 
-MON5809.REL: MON580.ASM 9918 F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+MON5809.REL: MON580.ASM MON580_9918.cfg F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	copy /y MON580_9918.cfg mon580.cfg
 	$(M80PATH)/M80 '$@,MON5809.PRN=$< /I/L'
 
-MON580Vr.REL: MON580.ASM VGr F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+MON580Vr.REL: MON580.ASM mon580VGr.cfg F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	copy /y mon580VGr.cfg mon580.cfg
 	$(M80PATH)/M80 '$@,MON580Vr.PRN=$< /I/L'
 
-MON5809r.REL: MON580.ASM 9918r F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+MON5809r.REL: MON580.ASM MON580_9918r.cfg F8X16.asm fMsx.asm MonRKRom.asm bootRom.asm sdbiosR.asm SendRcv.asm init2R.asm TMS_DEF.asm
+	copy /y MON580_9918r.cfg mon580.cfg
 	$(M80PATH)/M80 '$@,MON5809r.PRN=$< /I/L'
 
 MON580VG.BIN: MON580V.REL
@@ -212,44 +216,45 @@ d800.bin: d800.rel
 	$(M80PATH)/L80 /P:100,$<,$@/N/Y/E
 
 
-VG: mon580VG.cfg
-	copy /y $< mon580.cfg
-	copy /y $< VG
+#VG: mon580VG.cfg
+#	copy /y $< mon580.cfg
+#	copy /y $< VG
 # touch equivalent
-	copy /b mon580.cfg +,,
-	copy /b mon580VG.cfg +,,
-	copy /b MON580_9918.cfg +,,
+#	copy /b mon580.cfg +,,
+#	copy /b mon580VG.cfg +,,
+#	copy /b MON580_9918.cfg +,,
 
-VGR: mon580VGr.cfg
-	copy /y $< mon580.cfg
-	copy /y $< VGR
+#VGR: mon580VGr.cfg
+#	copy /y $< mon580.cfg
+#	copy /y $< VGR
 # touch equivalent
-	copy /b mon580.cfg +,,
-	copy /b mon580VG.cfg +,,
-	copy /b mon580VGr.cfg +,,
-	copy /b MON580_9918.cfg +,,
-	copy /b MON580_9918r.cfg +,,
+#	copy /b mon580.cfg +,,
+#	copy /b mon580VG.cfg +,,
+#	copy /b mon580VGr.cfg +,,
+#	copy /b MON580_9918.cfg +,,
+#	copy /b MON580_9918r.cfg +,,
 
-9918: MON580_9918.cfg
-	copy /y $< mon580.cfg
-	copy /y $< 9918
+#9918: MON580_9918.cfg
+#	copy /y $< mon580.cfg
+#	copy /y $< 9918
 # touch equivalent
-	copy /b mon580.cfg +,,
-	copy /b mon580VG.cfg +,,
-	copy /b mon580VGr.cfg +,,
-	copy /b MON580_9918.cfg +,,
-	copy /b MON580_9918r.cfg +,,
+#	copy /b mon580.cfg +,,
+#	copy /b mon580VG.cfg +,,
+#	copy /b mon580VGr.cfg +,,
+#	copy /b MON580_9918.cfg +,,
+#	copy /b MON580_9918r.cfg +,,
 
-9918r: MON580_9918r.cfg
-	copy /y $< mon580.cfg
-	copy /y $< 9918r
+#9918r: MON580_9918r.cfg
+#	copy /y $< mon580.cfg
+#	copy /y $< 9918r
 # touch equivalent
-	copy /b mon580.cfg +,,
-	copy /b mon580VG.cfg +,,
-	copy /b mon580VGr.cfg +,,
-	copy /b MON580_9918.cfg +,,
-	copy /b MON580_9918r.cfg +,,
+#	copy /b mon580.cfg +,,
+#	copy /b mon580VG.cfg +,,
+#	copy /b mon580VGr.cfg +,,
+#	copy /b MON580_9918.cfg +,,
+#	copy /b MON580_9918r.cfg +,,
 
 mon: mon580VG.bin m5809918.bin d800.bin
-	copy /b m5809918.bin + mon580VG.bin + ..\Mon580\f8x16.bin + ..\Mon580\zero4k.bin + d800.bin + ..\Mon580\f8x16.bin + ..\Mon580\zero4k.bin + d800.bin ..\Mon580\mon580_10.bin
+	copy /b m5809918.bin + mon580VG.bin + ..\Mon580\8x16rus.fnt + ..\Mon580\zero2k.bin + d800.bin + ..\Mon580\8x16rus.fnt + ..\Mon580\zero2k.bin + d800.bin ..\Mon580\mon580_11.bin
+#	call ..\Mon580\make.bat
 

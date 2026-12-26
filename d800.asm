@@ -51,7 +51,7 @@ _d800SetMode:
 
 d8adr	set	font
 
-	rept	8 ; 2048 / 256
+	rept	16 ; 4096 / 256
 	out	d8adr
 d8adr	set	d8adr + 1
 	endm
@@ -63,7 +63,7 @@ d8adr	set	d8adr + 1
 	mvi	a, 0dh
 d8adr	set	font
 
-	rept	8 ; 2048 / 256
+	rept	16 ; 4096 / 256
 	out	d8adr
 d8adr	set	d8adr + 1
 	endm
@@ -87,7 +87,7 @@ tmsFont equ font * 256
 ;	include F8X16.ASM
 ;	;include F8X16EN.ASM
 ;  ENDIF
-tmsFontEnd	equ	tmsFont+2048
+tmsFontEnd	equ	tmsFont+4096
 
 
 	.8080

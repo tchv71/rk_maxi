@@ -9,7 +9,7 @@
 PROG_PAGE	EQU	0FE00h
 ;ALT_ROM		EQU	1
 	jmp	ON_DC
-	JMP	0 ; LOOP_2	; DE - map, A - start port
+	JMP	LOOP_2	; DE - map, A - start port
 IFDEF VDP
 	DB	'9918'
 ELSE
@@ -154,6 +154,33 @@ LOOP:
 	INX	D
 	CALL	PROG_PAGE
 	JMP	LOOP
+
+LOOP_2:
+	MOV	C,A
+	MVI	B,0
+	@SYSREG	0A0h 
+	CALL	LOOP_20
+	@SYSREG	80h
+	ret
+
+LOOP_20:
+	LDAX	D
+	ORA	A
+	RZ
+	MOV	L,A
+	INX	D
+	LDAX	D
+	INX	D
+LOOP_21:
+	.z80
+	OUT	(C), A
+	.8080
+	INX	B
+	DCR	L
+	JNZ	LOOP_21
+	JMP	LOOP_20
+
+
 ; DC codes:
 ; 0	- 0C200h - ÂÂ55 - 1
 ; 1	- 0C400h - ÂÂ55 - 2
@@ -174,6 +201,7 @@ LOOP:
 ;15	- 0F700h - RK60K Ports
 MAP:
 	DB	40h,0dh,40h,1dh,40h,0dh
+MAP_C0:
 	DB	1,2  ; 0C000h - ÂÃ75
 	DB	1,9  ; 0C100h - SD_CNTR - SD-card controller
 IFDEF KBD_EMU
